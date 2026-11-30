@@ -206,6 +206,10 @@ pre.code .mark { background: rgba(244, 194, 91, 0.22); display: inline-block; wi
 
 /* figure */
 .fig { background: #FFFFFF; border-radius: 14px; padding: 14px; border: 1px solid var(--line); }
+.uml-grid { display: grid; gap: 20px; }
+.uml-grid.uml-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+.zoom { display: block; cursor: zoom-in; }
+.uml-1 .fig img { max-height: 60vh; }
 .fig img { display: block; width: 100%; height: auto; max-height: 52vh; object-fit: contain; }
 
 /* speaker notes */
@@ -317,6 +321,17 @@ body.show-notes .notes { display: block; }
   </div>
 </section>
 
+
+<section class="slide" id="uml-all" data-who="jw" aria-label="전체 클래스 다이어그램입니다">
+  <div class="inner">
+    <p class="who jw"><span class="dot"></span>최재웅 · 객체 설계 모델 (PlantUML)</p>
+    <h2>전체 클래스 다이어그램입니다</h2>
+    <div class="uml-grid uml-1"><a class="fig zoom" href="img/uml-overview.png" target="_blank" rel="noopener"><img src="img/uml-overview.png" alt="전체 클래스 다이어그램: 화면, 조정, 정책, 저장소, 업무 객체 5개 패키지"></a></div>
+    <p class="say">화살표는 위에서 아래로만 향합니다. AsService는 <b>인터페이스 3개</b>에만 의존하고, 실제 구현은 main()에서 넣어 줍니다. 그림을 누르면 크게 볼 수 있습니다.</p>
+    <p class="notes">방금 설명한 구조를 PlantUML 클래스 다이어그램으로 그린 것입니다. AsService가 세 인터페이스에 의존하고, 각 인터페이스를 구현 클래스가 실현하는 관계를 볼 수 있습니다.</p>
+  </div>
+</section>
+
 <!-- 6. 공통① 접수 -->
 <section class="slide" id="receive" data-who="jw" aria-label="공통 기능 A/S 접수">
   <div class="inner">
@@ -365,6 +380,17 @@ body.show-notes .notes { display: block; }
     </div>
     <p class="say">고객·제품 ID는 C1, P1처럼 자동으로 붙고, 목록의 전화번호는 뒷자리 4개만 보여줍니다.</p>
     <p class="notes">제 기능은 고객과 제품 관리, 그리고 이력 조회입니다. AsService는 저장소 인터페이스에만 의존하기 때문에, 저장 방식을 바꾸더라도 업무 코드를 수정할 필요가 없습니다.</p>
+  </div>
+</section>
+
+
+<section class="slide" id="uml-jw" data-who="jw" aria-label="고객·제품 관리와 이력 조회의 설계 모델입니다">
+  <div class="inner">
+    <p class="who jw"><span class="dot"></span>최재웅 · <span class="tag mine-jw">내 기능</span> 객체 설계 모델</p>
+    <h2>고객·제품 관리와 이력 조회의 설계 모델입니다</h2>
+    <div class="uml-grid uml-1"><a class="fig zoom" href="img/uml-repo.png" target="_blank" rel="noopener"><img src="img/uml-repo.png" alt="고객·제품·이력 조회 클래스 다이어그램"></a></div>
+    <p class="say">AsService → RepairRepository(인터페이스) ← MemoryRepairRepository(구현) 관계가 DIP의 근거입니다. 저장소는 고객·제품·수리 요청을 각각 Map으로 가지고 있습니다.</p>
+    <p class="notes">제 기능의 클래스 다이어그램입니다. AsService는 저장소 인터페이스에만 화살표가 연결되어 있고, Map을 쓰는 구현 클래스와는 직접 연결되지 않습니다.</p>
   </div>
 </section>
 
@@ -461,6 +487,17 @@ body.show-notes .notes { display: block; }
   </div>
 </section>
 
+
+<section class="slide" id="uml-common" data-who="sh" aria-label="공통 기능(접수·판정·수리비)의 설계 모델입니다">
+  <div class="inner">
+    <p class="who sh"><span class="dot"></span>전성환 · <span class="tag common">공통</span> 객체 설계 모델</p>
+    <h2>공통 기능(접수·판정·수리비)의 설계 모델입니다</h2>
+    <div class="uml-grid uml-1"><a class="fig zoom" href="img/uml-common.png" target="_blank" rel="noopener"><img src="img/uml-common.png" alt="공통 기능 클래스 다이어그램"></a></div>
+    <p class="say">WarrantyPolicy와 CostPolicy를 각각 Standard 클래스가 구현합니다. 새 정책은 이 아래에 클래스 하나를 더 붙이는 방식으로 추가됩니다.</p>
+    <p class="notes">공통 기능의 클래스 다이어그램입니다. 판정과 수리비가 각각 인터페이스로 분리되어 있어, 규칙이 바뀌면 이 아래에 새 구현 클래스만 추가하면 됩니다.</p>
+  </div>
+</section>
+
 <!-- 13. 전성환 기능 상태 -->
 <section class="slide" id="status" data-who="sh" aria-label="전성환 기능 상태 관리">
   <div class="inner">
@@ -507,6 +544,17 @@ body.show-notes .notes { display: block; }
     </div>
     <p class="say">상태를 바꾸는 길은 <b>changeStatus() 하나뿐</b>입니다. 규칙에 맞지 않으면 예외가 발생하고, 상태는 그대로 유지됩니다.</p>
     <p class="notes">상태 값은 private set으로 막아 두었기 때문에 밖에서 직접 바꿀 수 없습니다. 반드시 changeStatus 메서드를 거쳐야 하고, 이 메서드는 먼저 규칙을 검사합니다. 그래서 수리중에 취소하면 거부되고 상태도 바뀌지 않습니다.</p>
+  </div>
+</section>
+
+
+<section class="slide" id="uml-sh" data-who="sh" aria-label="수리 상태 관리의 설계 모델입니다">
+  <div class="inner">
+    <p class="who sh"><span class="dot"></span>전성환 · <span class="tag mine-sh">내 기능</span> 객체 설계 모델</p>
+    <h2>수리 상태 관리의 설계 모델입니다</h2>
+    <div class="uml-grid uml-2"><a class="fig zoom" href="img/uml-status.png" target="_blank" rel="noopener"><img src="img/uml-status.png" alt="수리 상태 관리 클래스 다이어그램"></a><a class="fig zoom" href="img/uml-state.png" target="_blank" rel="noopener"><img src="img/uml-state.png" alt="수리 상태 전이도"></a></div>
+    <p class="say">왼쪽은 클래스 다이어그램, 오른쪽은 상태 전이도입니다. 전이도의 화살표가 RepairStatus.canChangeTo()의 규칙과 그대로 대응합니다.</p>
+    <p class="notes">제 기능의 설계 모델입니다. 오른쪽 상태 전이도의 화살표 하나하나가 canChangeTo 함수의 규칙 한 줄과 대응합니다.</p>
   </div>
 </section>
 
@@ -576,13 +624,14 @@ body.show-notes .notes { display: block; }
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="nav" aria-label="장면 이동">
   <button type="button" id="prev" aria-label="이전 장면">←</button>
-  <span class="count" id="count" aria-live="polite">1 / 17</span>
+  <span class="count" id="count" aria-live="polite">1 / 21</span>
   <button type="button" id="next" aria-label="다음 장면">→</button>
   <button type="button" id="notesBtn" aria-pressed="false">대본</button>
 </nav>
 
 <script>
 (function () {
+  var initialHash = location.hash;   // 페이지를 연 주소의 #장면 (곧 덮어쓰이므로 먼저 기억)
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
   var count = document.getElementById('count');
   var progress = document.getElementById('progress');
@@ -651,8 +700,13 @@ body.show-notes .notes { display: block; }
     else if (e.key === 'm' || e.key === 'M') openOverlay('map');
   });
 
-  var start = slides.findIndex(function (s) { return '#' + s.id === location.hash; });
-  if (start > 0) show(start);
+  // 주소의 #장면이름 으로 이동 (그림까지 다 불러온 뒤에 위치를 잡습니다)
+  function goTo(hash) {
+    var i = slides.findIndex(function (s) { return '#' + s.id === hash; });
+    if (i >= 0) show(i);
+  }
+  window.addEventListener('hashchange', function () { goTo(location.hash); });
+  window.addEventListener('load', function () { goTo(initialHash); });
   paint();
 })();
 </script>
