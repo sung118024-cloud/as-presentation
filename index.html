@@ -221,6 +221,8 @@ body.show-notes .notes { display: block; }
 .overlay { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 .overlay[hidden] { display: none; }
 .overlay-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.bar-right { display: flex; flex-wrap: wrap; gap: 8px; }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .overlay-bar b { font-size: 0.95em; }
 .overlay iframe { flex: 1; width: 100%; border: 0; background: var(--paper); }
 
@@ -421,6 +423,7 @@ body.show-notes .notes { display: block; }
     </div>
     <div class="actions">
       <button type="button" class="btn" data-open="demo">시연 화면 열기 <kbd>D</kbd></button>
+      <a class="btn ghost" href="as-code.zip" download>코드 받기 (IntelliJ에서 실행)</a>
     </div>
     <p class="small">시연 순서: 1. 고객 등록 → 3. A/S 접수(구매일보다 이른 날짜 입력 → 다시 입력) → 5. 이력 조회</p>
     <p class="notes">제 기능의 예외 처리 테스트입니다. 지금부터 실제 프로그램으로 시연하겠습니다. 시연 후에는 전성환 학생이 방금 접수된 요청의 판정부터 이어서 설명하겠습니다.</p>
@@ -585,6 +588,7 @@ body.show-notes .notes { display: block; }
     </div>
     <div class="actions">
       <button type="button" class="btn" data-open="demo">시연 화면 열기 <kbd>D</kbd></button>
+      <a class="btn ghost" href="as-code.zip" download>코드 받기 (IntelliJ에서 실행)</a>
     </div>
     <p class="small">시연 순서: 4. 수리 진행 → 접수번호 입력 → 1. 보증 판정(유상 70,000원) → 2. 수리 시작 → 4. 수리 취소(거부)</p>
     <p class="notes">판정과 상태 관리 테스트도 모두 통과했습니다. 앞에서 접수한 요청으로 이어서 시연하겠습니다.</p>
@@ -613,7 +617,7 @@ body.show-notes .notes { display: block; }
 </main>
 
 <div class="overlay" id="demo" hidden role="dialog" aria-label="시연 화면">
-  <div class="overlay-bar"><b>시연 · 진짜 Kotlin 프로그램 (as.jar)</b><button type="button" class="btn ghost" data-close>닫기 <kbd>Esc</kbd></button></div>
+  <div class="overlay-bar"><b>시연 · 진짜 Kotlin 프로그램 (as.jar)</b><span class="bar-right"><a class="btn ghost" href="as-code.zip" download>시연이 안 되면: 코드 받기</a><button type="button" class="btn ghost" data-close>닫기 <kbd>Esc</kbd></button></span></div>
   <iframe title="A/S 관리 시스템 실행 화면" data-src="live.html"></iframe>
 </div>
 <div class="overlay" id="map" hidden role="dialog" aria-label="코드 흐름 지도">
