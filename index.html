@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A/S 관리 시스템 발표</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: 한 화면 = 한 장. 왼쪽 정렬, 큰 결론 제목 + 그림 하나. 발표자 색: 최재웅 = 청록, 전성환 = 주황, 공통 = 남색 */
+:root {
+  --bg: #F6F7F9;
+  --paper: #FFFFFF;
+  --ink: #141A26;
+  --sub: #4B5566;
+  --line: #DCE1E8;
+  --jw: #0F7C86;        /* 최재웅 */
+  --jw-soft: #E1F2F3;
+  --sh: #C2501A;        /* 전성환 */
+  --sh-soft: #FBEBE2;
+  --common: #2B3F8C;    /* 공통 */
+  --common-soft: #E6EAF7;
+  --ok: #1E7A45;
+  --no: #B4232C;
+  --code-bg: #141A26;
+  --code-ink: #E8ECF2;
+  --code-dim: #8E9AAE;
+  --font: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151F; --paper: #171E2B; --ink: #E9EDF3; --sub: #A7B1C2; --line: #2B3446;
+    --jw: #4FC3CC; --jw-soft: #15333A; --sh: #F2915A; --sh-soft: #3A2418; --common: #8EA2F0; --common-soft: #1E2645;
+    --ok: #5CC98B; --no: #F07178; --code-bg: #0B1018; --code-ink: #E8ECF2; --code-dim: #7D8AA0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151F; --paper: #171E2B; --ink: #E9EDF3; --sub: #A7B1C2; --line: #2B3446;
+  --jw: #4FC3CC; --jw-soft: #15333A; --sh: #F2915A; --sh-soft: #3A2418; --common: #8EA2F0; --common-soft: #1E2645;
+  --ok: #5CC98B; --no: #F07178; --code-bg: #0B1018; --code-ink: #E8ECF2; --code-dim: #7D8AA0;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font); font-size: clamp(17px, 1.35vw, 21px); line-height: 1.65;
+  word-break: keep-all; overflow-wrap: break-word;   /* 한글을 단어 단위로 줄바꿈 */
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2 { text-wrap: balance; line-height: 1.3; }
+code { font-family: var(--mono); font-size: 0.88em; }
+a { color: inherit; }
+button { font: inherit; }
+:focus-visible { outline: 3px solid var(--common); outline-offset: 3px; }
+
+/* slide */
+.slide {
+  min-height: 100vh; min-height: 100svh;
+  padding-block: 72px 88px;
+  display: flex; flex-direction: column; justify-content: center;
+  border-bottom: 1px solid var(--line);
+}
+.inner { width: 100%; max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+.who { display: flex; align-items: center; gap: 10px; font-size: 0.85em; font-weight: 700; color: var(--sub); }
+.who .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.who.jw { color: var(--jw); }
+.who.sh { color: var(--sh); }
+.who.both { color: var(--common); }
+.tag { font-size: 0.78em; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+.tag.common { background: var(--common-soft); color: var(--common); }
+.tag.mine-jw { background: var(--jw-soft); color: var(--jw); }
+.tag.mine-sh { background: var(--sh-soft); color: var(--sh); }
+h2 { font-size: clamp(30px, 3.4vw, 50px); font-weight: 900; letter-spacing: -0.01em; max-width: 24ch; }
+.say { font-size: 1.1em; color: var(--sub); max-width: 56ch; }
+.say b { color: var(--ink); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; align-items: center; }
+.two > * { min-width: 0; }
+.small { font-size: 0.85em; color: var(--sub); }
+
+/* cover */
+.cover h1 { font-size: clamp(44px, 6vw, 88px); font-weight: 900; letter-spacing: -0.02em; }
+.cover .lead { font-size: 1.25em; color: var(--sub); max-width: 34ch; }
+.order { display: flex; flex-wrap: wrap; gap: 16px; }
+.person { flex: 1 1 260px; border-left: 6px solid; padding: 12px 20px; background: var(--paper); border-radius: 0 12px 12px 0; }
+.person.jw { border-color: var(--jw); }
+.person.sh { border-color: var(--sh); }
+.person .n { font-size: 0.8em; font-weight: 700; color: var(--sub); }
+.person .name { font-size: 1.35em; font-weight: 900; }
+.person .part { color: var(--sub); }
+.keys { font-size: 0.85em; color: var(--sub); }
+kbd { font-family: var(--mono); font-size: 0.85em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 8px; background: var(--paper); }
+
+/* part divider */
+.divider .big-name { font-size: clamp(52px, 8vw, 120px); font-weight: 900; line-height: 1.1; }
+.divider.jw .big-name { color: var(--jw); }
+.divider.sh .big-name { color: var(--sh); }
+.agenda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 1.15em; }
+.agenda li { display: flex; gap: 14px; align-items: baseline; }
+.agenda .num { font-weight: 900; color: var(--sub); min-width: 1.5em; }
+
+/* console */
+.console { background: var(--code-bg); color: var(--code-ink); border-radius: 14px; padding: 22px 26px; font-family: var(--mono); font-size: 0.82em; line-height: 1.7; overflow-x: auto; white-space: pre; }
+.console .dim { color: var(--code-dim); }
+.console .in { color: #F4C25B; }
+.console .bad { color: #FF8A8A; }
+.console .good { color: #7CE0A6; }
+pre.code { margin: 0; background: var(--code-bg); color: var(--code-ink); border-radius: 14px; padding: 22px 26px; font-family: var(--mono); font-size: 0.8em; line-height: 1.7; overflow-x: auto; }
+pre.code .k { color: #F4A66B; }
+pre.code .c { color: var(--code-dim); }
+pre.code .mark { background: rgba(244, 194, 91, 0.22); display: inline-block; width: 100%; }
+
+/* problem rows */
+.fix { display: flex; flex-direction: column; gap: 14px; }
+.fix-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; background: var(--paper); border-radius: 14px; padding: 18px 24px; }
+.fix-row .before { color: var(--sub); }
+.fix-row .arrow { font-size: 1.4em; color: var(--common); font-weight: 900; }
+.fix-row .after { font-weight: 700; }
+@media (max-width: 680px) { .fix-row { grid-template-columns: 1fr; gap: 6px; } .fix-row .arrow { transform: rotate(90deg); width: fit-content; } }
+
+/* layers */
+.layers { display: flex; flex-direction: column; gap: 8px; }
+.layer { display: grid; grid-template-columns: 160px 1fr auto; gap: 18px; align-items: center; background: var(--paper); border-radius: 12px; padding: 14px 20px; border-left: 6px solid var(--line); }
+.layer .nm { font-weight: 900; }
+.layer .cl { font-family: var(--mono); font-size: 0.78em; color: var(--sub); }
+.layer .ds { color: var(--sub); font-size: 0.92em; }
+.layer.c { border-left-color: var(--common); }
+.layer.j { border-left-color: var(--jw); }
+.layer.s { border-left-color: var(--sh); }
+@media (max-width: 760px) { .layer { grid-template-columns: 1fr; gap: 4px; } }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* steps flow */
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+.flow .st { background: var(--paper); border-radius: 12px; padding: 12px 16px; border-top: 4px solid var(--common); min-width: 0; flex: 1 1 140px; }
+.flow .st b { display: block; }
+.flow .st span { font-size: 0.85em; color: var(--sub); }
+.flow .st.end { border-top-color: var(--jw); }
+.flow .st.hand { border-top-color: var(--sh); }
+
+/* sum */
+.sum { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; font-variant-numeric: tabular-nums; }
+.sum .t { background: var(--paper); border-radius: 12px; padding: 12px 18px; }
+.sum .t small { display: block; color: var(--sub); font-size: 0.75em; }
+.sum .t b { font-size: 1.7em; font-weight: 900; }
+.sum .op { font-size: 1.8em; color: var(--sub); }
+.sum .eq { display: inline-flex; align-items: center; gap: 16px; }
+.sum .t.total { outline: 3px solid var(--sh); }
+.sum .t.total b { color: var(--sh); }
+.timeline { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 26px; }
+.timeline::before { content: ""; position: absolute; left: 6px; right: 6px; top: 8px; height: 4px; background: var(--line); border-radius: 2px; }
+.timeline .pt { position: relative; }
+.timeline .pt::before { content: ""; position: absolute; top: -24px; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); border: 4px solid var(--sub); }
+.timeline .pt.warn::before { border-color: var(--sh); }
+.timeline .pt b { display: block; font-variant-numeric: tabular-nums; }
+.timeline .pt span { font-size: 0.85em; color: var(--sub); }
+
+/* state chips */
+.states { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.chip { font-weight: 700; padding: 8px 18px; border-radius: 999px; border: 3px solid currentColor; background: var(--paper); white-space: nowrap; }
+.chip.r { color: #2E58C9; }
+.chip.j { color: #6E43BC; }
+.chip.p { color: var(--sh); }
+.chip.d { color: var(--ok); }
+.chip.x { color: #6B7482; }
+.states .to { font-weight: 900; color: var(--sub); }
+.rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.rules li { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.verdict-no { color: var(--no); font-weight: 700; }
+.verdict-ok { color: var(--ok); font-weight: 700; }
+
+/* SOLID */
+.solid { display: flex; flex-direction: column; gap: 10px; }
+.sr { display: grid; grid-template-columns: 46px 110px 1fr; gap: 16px; align-items: baseline; background: var(--paper); border-radius: 12px; padding: 14px 20px; }
+.sr .letter { font-size: 1.6em; font-weight: 900; line-height: 1; }
+.sr .mark { font-weight: 700; }
+.sr .mark.o { color: var(--ok); }
+.sr .mark.t { color: var(--sh); }
+.sr .mark.n { color: var(--sub); }
+.sr p { color: var(--sub); }
+@media (max-width: 640px) { .sr { grid-template-columns: 40px 1fr; } .sr p { grid-column: 1 / -1; } }
+.weak { border-left: 4px solid var(--sh); padding: 4px 0 4px 18px; color: var(--sub); }
+.weak b { color: var(--ink); }
+
+/* tests */
+.bignum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 18px; }
+.bignum .n { font-size: clamp(64px, 9vw, 128px); font-weight: 900; line-height: 1; color: var(--ok); font-variant-numeric: tabular-nums; }
+.cases { display: flex; flex-direction: column; gap: 10px; }
+.case { display: grid; grid-template-columns: 90px 1fr auto; gap: 16px; align-items: center; background: var(--paper); border-radius: 12px; padding: 12px 20px; }
+.case .id { font-family: var(--mono); font-size: 0.85em; color: var(--sub); }
+.case .res { font-weight: 700; color: var(--ok); white-space: nowrap; }
+@media (max-width: 640px) { .case { grid-template-columns: 1fr; gap: 2px; } }
+
+/* buttons */
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { border: none; cursor: pointer; border-radius: 999px; padding: 12px 22px; font-weight: 700; background: var(--ink); color: var(--paper); }
+.btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); }
+.btn:hover { opacity: 0.88; }
+
+/* figure */
+.fig { background: #FFFFFF; border-radius: 14px; padding: 14px; border: 1px solid var(--line); }
+.fig img { display: block; width: 100%; height: auto; max-height: 52vh; object-fit: contain; }
+
+/* speaker notes */
+.notes { display: none; background: var(--paper); border: 2px dashed var(--line); border-radius: 12px; padding: 14px 20px; color: var(--sub); font-size: 0.92em; }
+.notes::before { content: "대본"; display: block; font-weight: 900; color: var(--ink); margin-bottom: 4px; }
+body.show-notes .notes { display: block; }
+
+/* overlay (시연 / 지도) */
+.overlay { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.overlay[hidden] { display: none; }
+.overlay-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.overlay-bar b { font-size: 0.95em; }
+.overlay iframe { flex: 1; width: 100%; border: 0; background: var(--paper); }
+
+/* nav */
+.progress { position: fixed; left: 0; right: 0; top: 0; height: 5px; z-index: 30; display: flex; }
+.progress div { height: 100%; transition: width 0.25s; }
+.progress .p-jw { background: var(--jw); }
+.progress .p-sh { background: var(--sh); }
+.progress .p-c { background: var(--common); }
+.nav { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; align-items: center; gap: 4px; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px; box-shadow: 0 4px 16px rgba(20, 26, 38, 0.12); font-variant-numeric: tabular-nums; }
+.nav button { border: none; background: transparent; color: var(--ink); min-width: 38px; height: 38px; border-radius: 999px; cursor: pointer; padding: 0 10px; }
+.nav button:hover { background: var(--bg); }
+.nav .count { min-width: 64px; text-align: center; color: var(--sub); font-size: 0.85em; }
+</style>
+</head>
+<body>
+
+<main>
+
+<!-- 1. 표지 -->
+<section class="slide cover" id="cover" data-who="both" aria-label="표지">
+  <div class="inner">
+    <p class="who both"><span class="dot"></span>객체지향프로그래밍 기말 팀 프로젝트</p>
+    <h1>A/S 관리 시스템</h1>
+    <p class="lead">고객의 수리 요청을 접수하고, 무상·유상과 수리비를 판정하고, 수리 진행 상태를 관리하는 Kotlin 콘솔 프로그램입니다.</p>
+    <div class="order">
+      <div class="person jw"><p class="n">발표 1</p><p class="name">최재웅</p><p class="part">구조 · A/S 접수 · 고객·제품·이력</p></div>
+      <div class="person sh"><p class="n">발표 2</p><p class="name">전성환</p><p class="part">보증 판정·수리비 · 수리 상태 관리</p></div>
+    </div>
+    <p class="keys"><kbd>→</kbd> 다음 · <kbd>←</kbd> 이전 · <kbd>N</kbd> 대본 · <kbd>D</kbd> 시연 화면</p>
+    <p class="notes">안녕하십니까. A/S 관리 시스템을 만든 최재웅, 전성환입니다. 발표는 제가 먼저 구조와 접수, 제 기능을 설명하고, 이어서 전성환 학생이 판정과 상태 관리를 설명하겠습니다.</p>
+  </div>
+</section>
+
+<!-- 2. Part 1 -->
+<section class="slide divider jw" id="part1" data-who="jw" aria-label="1부 최재웅">
+  <div class="inner">
+    <p class="who jw"><span class="dot"></span>Part 1</p>
+    <p class="big-name">최재웅</p>
+    <ol class="agenda">
+      <li><span class="num">1</span>어떤 프로그램인지 소개합니다</li>
+      <li><span class="num">2</span>전체 구조를 설명합니다</li>
+      <li><span class="num">3</span><span>공통 기능 중 <b>A/S 접수</b>를 설명합니다</span></li>
+      <li><span class="num">4</span><span>제 기능인 <b>고객·제품 관리와 이력 조회</b>를 설명하고 시연합니다</span></li>
+    </ol>
+    <p class="notes">제 파트는 네 가지 순서로 진행하겠습니다.</p>
+  </div>
+</section>
+
+<!-- 3. 소개 -->
+<section class="slide" id="intro" data-who="jw" aria-label="프로그램 소개">
+  <div class="inner">
+    <p class="who jw"><span class="dot"></span>최재웅 · 프로그램 소개</p>
+    <div class="two">
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <h2>메뉴 번호만 입력하면 접수부터 완료까지 처리됩니다</h2>
+        <p class="say">프로그램을 쓰는 사람은 A/S 센터 <b>담당자</b>입니다. 고객이 전화나 방문으로 요청하면, 담당자가 메뉴를 골라 처리합니다.</p>
+      </div>
+<div class="console"><span class="dim">=== A/S 관리 시스템 ===</span>
+
+1. 고객 등록   2. 제품 등록   3. A/S 접수
+4. 수리 진행 (판정·수리·완료·취소)
+5. 이력 조회   6. 고객·제품 목록   0. 종료
+<span class="dim">메뉴 선택:</span> <span class="in">3</span></div>
+    </div>
+    <p class="notes">저희 프로그램은 GUI 없이 콘솔에서 동작합니다. 사용자는 서비스센터 담당자이고, 메뉴 번호를 입력하면 해당 업무가 처리됩니다.</p>
+  </div>
+</section>
+
+<!-- 4. 해결한 문제 -->
+<section class="slide" id="problem" data-who="jw" aria-label="해결한 문제">
+  <div class="inner">
+    <p class="who jw"><span class="dot"></span>최재웅 · 해결한 문제</p>
+    <h2>담당자마다 달랐던 판단을 프로그램 한 곳에서 처리합니다</h2>
+    <div class="fix">
+      <div class="fix-row"><p class="before">담당자마다 무상·유상 판단과 수리비가 다를 수 있습니다</p><span class="arrow">→</span><p class="after">판정·수리비 규칙을 코드 한 곳에 두었습니다</p></div>
+      <div class="fix-row"><p class="before">수리가 어디까지 진행됐는지, 과거 이력이 무엇인지 찾기 어렵습니다</p><span class="arrow">→</span><p class="after">상태를 정해진 순서로 관리하고, 이력을 바로 조회할 수 있습니다</p></div>
+      <div class="fix-row"><p class="before">보증 정책이 바뀌면 처리 절차를 전부 고쳐야 합니다</p><span class="arrow">→</span><p class="after">정책을 분리해 새 클래스 하나만 추가하면 됩니다</p></div>
+    </div>
+    <p class="notes">과제에서 제시한 문제는 세 가지였습니다. 저희는 각각을 이렇게 설계로 해결했습니다.</p>
+  </div>
+</section>
+
+<!-- 5. 구조 -->
+<section class="slide" id="structure" data-who="jw" aria-label="전체 구조">
+  <div class="inner">
+    <p class="who jw"><span class="dot"></span>최재웅 · 전체 구조</p>
+    <h2>역할에 따라 5개 층으로 나누었습니다</h2>
+    <div class="layers">
+      <div class="layer c"><p class="nm">화면</p><p class="ds">메뉴를 보여주고 입력을 받습니다. 계산은 하지 않습니다.<br><span class="cl">ConsoleUI</span></p><span class="tag common">공통</span></div>
+      <div class="layer c"><p class="nm">업무 진행</p><p class="ds">순서대로 담당 객체에게 일을 맡깁니다.<br><span class="cl">AsService</span></p><span class="tag common">공통</span></div>
+      <div class="layer s"><p class="nm">보증·수리비 정책</p><p class="ds">무상인지, 얼마인지 계산합니다.<br><span class="cl">WarrantyPolicy · CostPolicy</span></p><span class="tag mine-sh">공통 · 전성환 발표</span></div>
+      <div class="layer j"><p class="nm">저장소</p><p class="ds">고객·제품·수리 요청을 저장하고 찾습니다.<br><span class="cl">RepairRepository</span></p><span class="tag mine-jw">최재웅</span></div>
+      <div class="layer s"><p class="nm">수리 요청과 상태</p><p class="ds">자기 상태를 스스로 지킵니다.<br><span class="cl">RepairRequest · RepairStatus</span></p><span class="tag mine-sh">전성환</span></div>
+    </div>
+    <p class="say">위층은 아래층에 일을 맡기기만 합니다. 그래서 화면을 바꿔도 계산 규칙은 바뀌지 않습니다.</p>
+    <p class="notes">프로그램은 역할에 따라 다섯 층으로 나뉩니다. 각 층은 자기 일만 하고, 위에서 아래로만 일을 맡깁니다. 색은 발표 담당을 표시한 것입니다.</p>
+  </div>
+</section>
+
+<!-- 6. 공통① 접수 -->
+<section class="slide" id="receive" data-who="jw" aria-label="공통 기능 A/S 접수">
+  <div class="inner">
+    <p class="who jw"><span class="dot"></span>최재웅 · <span class="tag common">공통 ①</span> A/S 접수</p>
+    <h2>고객과 제품을 고르면 접수번호가 발급됩니다</h2>
+    <div class="flow">
+      <div class="st"><b>고객 선택</b><span>목록에서 번호로</span></div>
+      <div class="st"><b>제품 선택</b><span>등록된 제품 또는 새로 입력</span></div>
+      <div class="st"><b>고장 사유</b><span>전원 / 작동 불량 / 과실</span></div>
+      <div class="st"><b>접수일 입력</b><span>구매일보다 빠르면 다시 입력</span></div>
+      <div class="st end"><b>접수번호 발급</b><span>'접수' 상태로 저장</span></div>
+    </div>
+    <div class="two">
+<pre class="code"><span class="k">fun</span> receive(productId, failure, receiptDate): RepairRequest {
+    <span class="k">val</span> product = repository.findProduct(productId)
+    <span class="k">val</span> request = RepairRequest(
+        repository.nextRequestId(), ...)   <span class="c">// 접수번호</span>
+<span class="mark">    repository.saveRequest(request)       <span class="c">// 저장</span></span>
+    <span class="k">return</span> request
+}</pre>
+      <p class="say">잘못 입력하면 처음부터 다시 하지 않고 <b>그 항목만 다시 입력</b>받습니다. 접수번호는 저장된 건수 + 1이라, 거부된 접수는 번호를 쓰지 않습니다.</p>
+    </div>
+    <p class="notes">공통 기능 중 접수 부분입니다. 담당자는 고객과 제품을 목록에서 고르고, 고장 사유와 접수일을 입력합니다. 그러면 접수번호가 발급되고 저장소에 저장됩니다.</p>
+  </div>
+</section>
+
+<!-- 7. 최재웅 기능 -->
+<section class="slide" id="repo" data-who="jw" aria-label="최재웅 기능">
+  <div class="inner">
+    <p class="who jw"><span class="dot"></span>최재웅 · <span class="tag mine-jw">내 기능</span> 고객·제품 관리, 이력 조회</p>
+    <h2>저장 방식이 바뀌어도 업무 코드는 그대로입니다</h2>
+    <div class="two">
+      <div class="layers">
+        <div class="layer c"><p class="nm">AsService</p><p class="ds">"저장해 주세요", "찾아 주세요"라고 요청만 합니다</p><span></span></div>
+        <div class="layer j"><p class="nm">RepairRepository</p><p class="ds">저장소가 지켜야 할 약속(인터페이스)입니다</p><span></span></div>
+        <div class="layer j"><p class="nm">MemoryRepairRepository</p><p class="ds">지금은 Map에 저장합니다. 파일 저장으로 바꿔도 이 클래스만 바뀝니다</p><span></span></div>
+      </div>
+<div class="console"><span class="dim">메뉴 선택:</span> <span class="in">5</span>
+  1. 고객별   2. 상태별   3. 접수번호로
+<span class="dim">조회 방법:</span> <span class="in">1</span>
+  1. C1 김한성 (***-2222)
+  2. C2 이객체 (***-4444)
+<span class="dim">고객 번호:</span> <span class="in">1</span>
+[1] 태블릿(디지털 기기) / 전원 고장 /
+    상태: 완료 / 유상 / 70,000원</div>
+    </div>
+    <p class="say">고객·제품 ID는 C1, P1처럼 자동으로 붙고, 목록의 전화번호는 뒷자리 4개만 보여줍니다.</p>
+    <p class="notes">제 기능은 고객과 제품 관리, 그리고 이력 조회입니다. AsService는 저장소 인터페이스에만 의존하기 때문에, 저장 방식을 바꾸더라도 업무 코드를 수정할 필요가 없습니다.</p>
+  </div>
+</section>
+
+<!-- 8. 최재웅 SOLID -->
+<section class="slide" id="repo-solid" data-who="jw" aria-label="최재웅 SOLID 평가">
+  <div class="inner">
+    <p class="who jw"><span class="dot"></span>최재웅 · SOLID 평가</p>
+    <h2>DIP와 SRP를 지켰고, 아쉬운 점도 확인했습니다</h2>
+    <div class="solid">
+      <div class="sr"><span class="letter">S</span><span class="mark o">지켰습니다</span><p>저장소는 저장·검색만, 고객·제품은 자기 데이터와 검증만, 출력은 화면만 담당합니다.</p></div>
+      <div class="sr"><span class="letter">O</span><span class="mark o">지켰습니다</span><p>저장 방식이 바뀌면 새 저장소 클래스를 추가하고 main()의 한 줄만 바꾸면 됩니다.</p></div>
+      <div class="sr"><span class="letter">D</span><span class="mark o">지켰습니다</span><p>AsService는 RepairRepository 인터페이스만 알고, Map을 쓴다는 사실은 모릅니다.</p></div>
+      <div class="sr"><span class="letter">I</span><span class="mark t">아쉽습니다</span><p>저장소 인터페이스 하나에 메서드 12개가 모여 있습니다. 고객·제품·요청 저장소로 나눌 수 있지만, 지금은 쓰는 곳이 하나라 유지했습니다.</p></div>
+    </div>
+    <p class="notes">SOLID 관점에서 보면 DIP와 SRP를 지켰습니다. 다만 인터페이스 분리 원칙은 아쉬운 점이 있어, 개선 방향을 함께 정리했습니다.</p>
+  </div>
+</section>
+
+<!-- 9. 최재웅 테스트·시연 -->
+<section class="slide" id="jw-demo" data-who="jw" aria-label="최재웅 테스트와 시연">
+  <div class="inner">
+    <p class="who jw"><span class="dot"></span>최재웅 · 테스트와 시연</p>
+    <h2>잘못된 입력은 모두 거부됩니다</h2>
+    <div class="cases">
+      <div class="case"><span class="id">TC-06</span><span>구매일보다 이른 날짜로 접수합니다</span><span class="res">거부됨 · 통과</span></div>
+      <div class="case"><span class="id">AT-03</span><span>없는 접수번호로 조회합니다</span><span class="res">거부됨 · 통과</span></div>
+      <div class="case"><span class="id">AT-05</span><span>오늘보다 미래인 구매일로 제품을 등록합니다</span><span class="res">거부됨 · 통과</span></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" data-open="demo">시연 화면 열기 <kbd>D</kbd></button>
+    </div>
+    <p class="small">시연 순서: 1. 고객 등록 → 3. A/S 접수(구매일보다 이른 날짜 입력 → 다시 입력) → 5. 이력 조회</p>
+    <p class="notes">제 기능의 예외 처리 테스트입니다. 지금부터 실제 프로그램으로 시연하겠습니다. 시연 후에는 전성환 학생이 방금 접수된 요청의 판정부터 이어서 설명하겠습니다.</p>
+  </div>
+</section>
+
+<!-- 10. Part 2 -->
+<section class="slide divider sh" id="part2" data-who="sh" aria-label="2부 전성환">
+  <div class="inner">
+    <p class="who sh"><span class="dot"></span>Part 2</p>
+    <p class="big-name">전성환</p>
+    <ol class="agenda">
+      <li><span class="num">1</span><span>공통 기능 중 <b>보증 판정과 수리비</b>를 설명합니다</span></li>
+      <li><span class="num">2</span>규칙이 바뀌었을 때 어떻게 대응하는지 설명합니다</li>
+      <li><span class="num">3</span><span>제 기능인 <b>수리 상태 관리</b>를 설명하고 시연합니다</span></li>
+    </ol>
+    <p class="notes">이어서 전성환입니다. 앞에서 접수된 요청이 판정으로 넘어가는 부분부터 설명하겠습니다.</p>
+  </div>
+</section>
+
+<!-- 11. 공통② 판정 -->
+<section class="slide" id="judge" data-who="sh" aria-label="공통 기능 보증 판정과 수리비">
+  <div class="inner">
+    <p class="who sh"><span class="dot"></span>전성환 · <span class="tag common">공통 ②</span> 보증 판정과 수리비</p>
+    <h2>무상인지, 얼마인지는 정책 객체가 계산합니다</h2>
+    <div class="timeline">
+      <div class="pt"><b>2025-01-15</b><span>태블릿 구매</span></div>
+      <div class="pt"><b>2026-01-15</b><span>보증 만료 (12개월)</span></div>
+      <div class="pt warn"><b>2026-11-08</b><span>전원 고장 접수 → 보증 지남</span></div>
+    </div>
+    <div class="sum">
+      <div class="t"><small>판정</small><b>유상</b></div>
+      <div class="t"><small>디지털 기기 · 전원 고장</small><b>60,000</b></div>
+      <span class="op">+</span>
+      <div class="t"><small>점검비</small><b>10,000</b></div>
+      <span class="eq"><span class="op">=</span><span class="t total"><small>예상 수리비</small><b>70,000원</b></span></span>
+    </div>
+    <p class="say">AsService는 직접 계산하지 않고 <b>보증 정책</b>과 <b>수리비 정책</b>에게 물어봅니다. 만료일 당일까지는 무상이고, 사용자 과실은 기간과 상관없이 유상입니다.</p>
+    <p class="notes">공통 기능 중 판정 부분입니다. 예를 들어 2025년 1월에 산 태블릿이 2026년 11월에 고장 나면, 보증 12개월이 지났기 때문에 유상입니다. 수리비는 기본 6만 원에 점검비 1만 원을 더해 7만 원이 됩니다. 이 계산은 정책 객체가 담당합니다.</p>
+  </div>
+</section>
+
+<!-- 12. 공통② 변경 -->
+<section class="slide" id="change" data-who="sh" aria-label="규칙이 바뀌면">
+  <div class="inner">
+    <p class="who sh"><span class="dot"></span>전성환 · <span class="tag common">공통 ②</span> 규칙이 바뀌면</p>
+    <h2>보증 정책이 바뀌어도 클래스 하나와 한 줄만 바꾸면 됩니다</h2>
+    <div class="two">
+<pre class="code"><span class="k">fun</span> main() {
+    <span class="k">val</span> service = AsService(
+        MemoryRepairRepository(),
+<span class="mark">        ExtendedWarrantyPolicy(),  <span class="c">// 이 줄만 교체</span></span>
+        StandardCostPolicy()
+    )
+    ConsoleUI(service).run()
+}</pre>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <p class="say">AsService는 <b>WarrantyPolicy라는 약속</b>만 알고 있습니다. 그래서 새 정책 클래스를 끼워 넣어도 AsService 코드는 수정하지 않습니다.</p>
+        <p class="say">화면, 수리비, 상태 관리, 저장소도 영향을 받지 않습니다. 기존 기능은 테스트 11개를 다시 실행해 확인할 수 있습니다.</p>
+        <p class="small">ExtendedWarrantyPolicy는 설명을 위한 예시 이름입니다.</p>
+      </div>
+    </div>
+    <p class="notes">요구사항이 바뀌는 경우입니다. 예를 들어 보증이 2년으로 늘어나면, 새 보증 정책 클래스를 만들고 main 함수의 한 줄만 바꾸면 됩니다. AsService는 인터페이스만 알기 때문에 수정하지 않아도 됩니다. 이것이 개방-폐쇄 원칙과 의존 역전 원칙입니다.</p>
+  </div>
+</section>
+
+<!-- 13. 전성환 기능 상태 -->
+<section class="slide" id="status" data-who="sh" aria-label="전성환 기능 상태 관리">
+  <div class="inner">
+    <p class="who sh"><span class="dot"></span>전성환 · <span class="tag mine-sh">내 기능</span> 수리 상태 관리</p>
+    <h2>수리 상태는 정해진 순서로만 바뀝니다</h2>
+    <div class="states">
+      <span class="chip r">접수</span><span class="to">→</span>
+      <span class="chip j">판정완료</span><span class="to">→</span>
+      <span class="chip p">수리중</span><span class="to">→</span>
+      <span class="chip d">완료</span>
+    </div>
+    <ul class="rules">
+      <li><span class="chip x">취소</span>는 <span class="chip r">접수</span> 또는 <span class="chip j">판정완료</span>일 때만 <span class="verdict-ok">할 수 있습니다</span></li>
+      <li><span class="chip p">수리중</span>에 취소하면 <span class="verdict-no">거부됩니다</span> (TC-05)</li>
+      <li><span class="chip d">완료</span>·<span class="chip x">취소</span> 뒤에는 어떤 변경도 <span class="verdict-no">거부됩니다</span> (AT-04)</li>
+    </ul>
+    <p class="say">이 규칙은 프로그램 전체에서 <b>RepairStatus 한 곳</b>에만 있습니다. 화면의 "지금 가능" 표시도 이 규칙에 물어봐서 보여줍니다.</p>
+    <p class="notes">제 기능은 수리 상태 관리입니다. 상태는 접수, 판정완료, 수리중, 완료 순서로만 바뀌고, 취소는 접수나 판정완료일 때만 가능합니다. 이 규칙은 RepairStatus 한 곳에만 있습니다.</p>
+  </div>
+</section>
+
+<!-- 14. 캡슐화 -->
+<section class="slide" id="encap" data-who="sh" aria-label="상태 캡슐화">
+  <div class="inner">
+    <p class="who sh"><span class="dot"></span>전성환 · <span class="tag mine-sh">내 기능</span> 캡슐화</p>
+    <h2>상태는 밖에서 직접 바꿀 수 없습니다</h2>
+    <div class="two">
+<pre class="code"><span class="k">var</span> status = RepairStatus.RECEIVED
+<span class="mark">    <span class="k">private set</span>            <span class="c">// 밖에서 대입 불가</span></span>
+
+<span class="k">fun</span> changeStatus(next: RepairStatus) {
+    <span class="k">if</span> (!status.canChangeTo(next))
+        <span class="k">throw</span> IllegalStateException(...)
+    status = next          <span class="c">// 검사를 통과해야 바뀜</span>
+}</pre>
+<div class="console"><span class="dim">[1] 태블릿 / 상태: 수리중 / 유상 / 70,000원</span>
+  1. 보증 판정
+  2. 수리 시작
+  3. 수리 완료   <span class="good">← 지금 가능</span>
+  4. 수리 취소
+<span class="dim">작업 선택:</span> <span class="in">4</span>
+<span class="bad">[변경 거부]</span> '수리중' 상태에서 '취소'(으)로
+바꿀 수 없습니다.</div>
+    </div>
+    <p class="say">상태를 바꾸는 길은 <b>changeStatus() 하나뿐</b>입니다. 규칙에 맞지 않으면 예외가 발생하고, 상태는 그대로 유지됩니다.</p>
+    <p class="notes">상태 값은 private set으로 막아 두었기 때문에 밖에서 직접 바꿀 수 없습니다. 반드시 changeStatus 메서드를 거쳐야 하고, 이 메서드는 먼저 규칙을 검사합니다. 그래서 수리중에 취소하면 거부되고 상태도 바뀌지 않습니다.</p>
+  </div>
+</section>
+
+<!-- 15. 전성환 SOLID -->
+<section class="slide" id="status-solid" data-who="sh" aria-label="전성환 SOLID 평가">
+  <div class="inner">
+    <p class="who sh"><span class="dot"></span>전성환 · SOLID 평가</p>
+    <h2>SRP와 캡슐화를 지켰고, OCP는 한계가 있습니다</h2>
+    <div class="solid">
+      <div class="sr"><span class="letter">S</span><span class="mark o">지켰습니다</span><p>RepairStatus는 전이 규칙만, RepairRequest는 상태 보관과 변경만 담당합니다.</p></div>
+      <div class="sr"><span class="letter">O</span><span class="mark t">일부만</span><p>새 상태를 추가하려면 RepairStatus를 수정해야 합니다. 대신 수정할 곳이 파일 하나로 정해져 있습니다.</p></div>
+      <div class="sr"><span class="letter">L·I</span><span class="mark n">해당 없음</span><p>이 기능에는 상속이나 인터페이스가 없습니다.</p></div>
+    </div>
+    <p class="weak"><b>State 패턴을 쓰지 않은 이유</b> · 상태마다 클래스를 만들면 OCP는 더 잘 지킬 수 있습니다. 하지만 규칙 5줄 때문에 클래스가 5개 늘어나므로, 지금 규모에서는 enum 하나가 더 읽기 쉽다고 판단했습니다.</p>
+    <p class="notes">SOLID 관점에서는 단일 책임 원칙을 지켰고, 개방-폐쇄 원칙은 일부만 지켰습니다. State 패턴도 검토했지만, 지금 규모에서는 enum이 더 단순하다고 판단했습니다.</p>
+  </div>
+</section>
+
+<!-- 16. 전성환 테스트·시연 -->
+<section class="slide" id="sh-demo" data-who="sh" aria-label="전성환 테스트와 시연">
+  <div class="inner">
+    <p class="who sh"><span class="dot"></span>전성환 · 테스트와 시연</p>
+    <div class="bignum"><span class="n">11 / 11</span><h2>공통 테스트와 팀 추가 테스트를 모두 통과했습니다</h2></div>
+    <div class="cases">
+      <div class="case"><span class="id">TC-01~04</span><span>무상 0원 / 유상 70,000원 / 과실 80,000원 / 만료일 당일 무상</span><span class="res">통과</span></div>
+      <div class="case"><span class="id">TC-05</span><span>수리중 상태에서 취소하면 거부됩니다</span><span class="res">통과</span></div>
+      <div class="case"><span class="id">AT-01·02·04</span><span>판정완료에서 취소 / 완료까지 진행 / 완료 후 변경 거부</span><span class="res">통과</span></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" data-open="demo">시연 화면 열기 <kbd>D</kbd></button>
+    </div>
+    <p class="small">시연 순서: 4. 수리 진행 → 접수번호 입력 → 1. 보증 판정(유상 70,000원) → 2. 수리 시작 → 4. 수리 취소(거부)</p>
+    <p class="notes">판정과 상태 관리 테스트도 모두 통과했습니다. 앞에서 접수한 요청으로 이어서 시연하겠습니다.</p>
+  </div>
+</section>
+
+<!-- 17. 마무리 -->
+<section class="slide" id="end" data-who="both" aria-label="배운 점과 질문">
+  <div class="inner">
+    <p class="who both"><span class="dot"></span>최재웅 · 전성환</p>
+    <h2>직접 써 보며 불편한 점을 고쳤습니다</h2>
+    <div class="fix">
+      <div class="fix-row"><p class="before">고객 ID와 제품 ID를 직접 지어서 입력해야 했습니다</p><span class="arrow">→</span><p class="after">ID가 자동으로 붙고, 목록에서 고를 수 있습니다</p></div>
+      <div class="fix-row"><p class="before">한 칸이 틀리면 처음부터 다시 입력해야 했습니다</p><span class="arrow">→</span><p class="after">틀린 항목만 다시 입력하면 됩니다</p></div>
+      <div class="fix-row"><p class="before">상태 변경 메뉴가 4개로 흩어져 있었습니다</p><span class="arrow">→</span><p class="after">수리 진행 메뉴 하나에서 이어서 처리합니다</p></div>
+    </div>
+    <p class="say">AI의 도움을 받아 코드를 작성했지만, 매 단계 직접 실행해 보고 요구사항과 다른 부분은 팀이 판단해 고쳤습니다.</p>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-open="map">코드 흐름 지도 열기 <kbd>M</kbd></button>
+    </div>
+    <h2>감사합니다. 질문 받겠습니다.</h2>
+    <p class="notes">마지막으로, 처음 만든 버전을 직접 써 보면서 불편했던 점들을 고쳤습니다. 질문이 있으시면 코드 흐름 지도로 실제 동작을 보여드리겠습니다. 감사합니다.</p>
+  </div>
+</section>
+
+</main>
+
+<div class="overlay" id="demo" hidden role="dialog" aria-label="시연 화면">
+  <div class="overlay-bar"><b>시연 · 진짜 Kotlin 프로그램 (as.jar)</b><button type="button" class="btn ghost" data-close>닫기 <kbd>Esc</kbd></button></div>
+  <iframe title="A/S 관리 시스템 실행 화면" data-src="live.html"></iframe>
+</div>
+<div class="overlay" id="map" hidden role="dialog" aria-label="코드 흐름 지도">
+  <div class="overlay-bar"><b>코드 흐름 지도 · Flows 메뉴에서 흐름을 고르면 재생됩니다</b><button type="button" class="btn ghost" data-close>닫기 <kbd>Esc</kbd></button></div>
+  <iframe title="코드 흐름 지도" data-src="floorplan.html"></iframe>
+</div>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="nav" aria-label="장면 이동">
+  <button type="button" id="prev" aria-label="이전 장면">←</button>
+  <span class="count" id="count" aria-live="polite">1 / 17</span>
+  <button type="button" id="next" aria-label="다음 장면">→</button>
+  <button type="button" id="notesBtn" aria-pressed="false">대본</button>
+</nav>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var count = document.getElementById('count');
+  var progress = document.getElementById('progress');
+  var current = 0;
+  var colors = { jw: 'p-jw', sh: 'p-sh', both: 'p-c' };
+
+  // 위쪽 진행 막대: 지나온 장면을 발표자 색으로 칠합니다
+  slides.forEach(function () { var d = document.createElement('div'); d.style.width = '0'; progress.appendChild(d); });
+  function paint() {
+    var bars = progress.children;
+    for (var i = 0; i < slides.length; i++) {
+      bars[i].className = colors[slides[i].dataset.who] || 'p-c';
+      bars[i].style.width = i <= current ? (100 / slides.length) + '%' : '0';
+    }
+  }
+
+  function show(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides[i].scrollIntoView({ block: 'start' });
+  }
+  function setCurrent(i) {
+    current = i;
+    count.textContent = (i + 1) + ' / ' + slides.length;
+    paint();
+    try { history.replaceState(null, '', '#' + slides[i].id); } catch (e) {}
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { if (en.isIntersecting) setCurrent(slides.indexOf(en.target)); });
+  }, { threshold: 0.55 });
+  slides.forEach(function (s) { io.observe(s); });
+
+  // 시연 / 지도 창: 처음 열 때만 불러오고, 닫아도 상태를 유지합니다
+  function openOverlay(id) {
+    var ov = document.getElementById(id);
+    var fr = ov.querySelector('iframe');
+    if (!fr.src) fr.src = fr.dataset.src;
+    ov.hidden = false;
+    fr.focus();
+  }
+  function closeOverlays() {
+    document.querySelectorAll('.overlay').forEach(function (o) { o.hidden = true; });
+  }
+  function anyOpen() { return Array.prototype.some.call(document.querySelectorAll('.overlay'), function (o) { return !o.hidden; }); }
+  document.querySelectorAll('[data-open]').forEach(function (b) { b.addEventListener('click', function () { openOverlay(b.dataset.open); }); });
+  document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', closeOverlays); });
+
+  var notesBtn = document.getElementById('notesBtn');
+  function toggleNotes() {
+    var on = document.body.classList.toggle('show-notes');
+    notesBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  notesBtn.addEventListener('click', toggleNotes);
+  document.getElementById('prev').addEventListener('click', function () { show(current - 1); });
+  document.getElementById('next').addEventListener('click', function () { show(current + 1); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeOverlays(); return; }
+    if (anyOpen()) return;
+    if (e.target && /INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName) && e.key === ' ') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) { e.preventDefault(); show(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) { e.preventDefault(); show(current - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); show(0); }
+    else if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); }
+    else if (e.key === 'n' || e.key === 'N') toggleNotes();
+    else if (e.key === 'd' || e.key === 'D') openOverlay('demo');
+    else if (e.key === 'm' || e.key === 'M') openOverlay('map');
+  });
+
+  var start = slides.findIndex(function (s) { return '#' + s.id === location.hash; });
+  if (start > 0) show(start);
+  paint();
+})();
+</script>
+</body>
+</html>
