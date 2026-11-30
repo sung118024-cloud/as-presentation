@@ -7,30 +7,61 @@
 <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
 <style>
 html, body { margin: 0; height: 100%; background: #131B2C; color: #E6EBF2; font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
-#wrap { position: relative; height: 100%; }
-#display { position: absolute; inset: 0; }
-#loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-size: 18px; text-align: center; padding: 16px; }
-#loading[hidden] { display: none; }
-#loading small { color: #8C9AB0; font-size: 14px; }
+#display { position: absolute; left: 0; right: 0; top: 0; bottom: 64px; }
+#bar { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: #FFF4D6; box-sizing: border-box; }
+#bar label { color: #131B2C; font-weight: 700; font-size: 20px; white-space: nowrap; }
+#cmd { flex: 1; min-width: 0; font-size: 24px; font-weight: 700; padding: 8px 12px; border: 2px solid #131B2C; border-radius: 8px; background: #FFFFFF; color: #131B2C; }
+#cmd:focus { outline: 3px solid #C2501A; outline-offset: 1px; }
+#error { position: absolute; left: 16px; right: 16px; top: 16px; font-size: 18px; }
+#error[hidden] { display: none; }
 </style>
 </head>
 <body>
-<div id="wrap">
-  <div id="display"></div>
-  <div id="loading" hidden></div>
-</div>
+<div id="display"></div>
+<p id="error" hidden></p>
+<form id="bar" autocomplete="off">
+  <label for="cmd">입력 ▶</label>
+  <input id="cmd" type="text" placeholder="메뉴 번호나 내용을 입력하고 Enter" enterkeyhint="send">
+</form>
 <script>
 (async function () {
-  const loading = document.getElementById('loading');
+  const cmd = document.getElementById('cmd');
+  const bar = document.getElementById('bar');
+  let n = 0;
+
+  // Enter → 한 줄을 /str/lineN 파일로 넘긴다. Java(WebLauncher)가 차례로 읽어 System.in 으로 보낸다.
+  bar.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (typeof cheerpOSAddStringFile !== 'function') return;
+    cheerpOSAddStringFile('/str/line' + n, new TextEncoder().encode(cmd.value + '\n'));
+    n = n + 1;
+    cmd.value = '';
+    cmd.focus();
+  });
+
+  // CheerpJ 가 자기 키보드용 숨은 입력칸으로 초점을 가져가면, 곧바로 이 입력칸으로 되돌린다
+  // (키보드 입력은 모두 이 HTML 입력칸에서 받으므로 Java 창에는 초점이 필요 없다)
+  document.addEventListener('focusin', function (e) {
+    if (e.target !== cmd) setTimeout(function () { cmd.focus(); }, 0);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.target !== cmd) cmd.focus();      // 키를 누르는 순간에도 입력칸으로
+  }, true);
+  document.getElementById('display').addEventListener('mouseup', function () { setTimeout(function () { cmd.focus(); }, 0); });
+  window.addEventListener('focus', function () { cmd.focus(); });
+  cmd.focus();
+
   try {
-    await cheerpjInit({ status: 'none', enableInputMethods: true });   // 한글 같은 조합 입력(IME) 허용
+    await cheerpjInit({ status: 'none' });
     cheerpjCreateDisplay(-1, -1, document.getElementById('display'));
     // /app/ 은 사이트 맨 위 주소를 가리키므로, 이 페이지가 있는 폴더 기준으로 jar 경로를 만든다
     const base = location.pathname.replace(/[^/]*$/, '');
-    await cheerpjRunMain('WebLauncher', '/app' + base + 'as.jar');
+    setTimeout(function () { cmd.focus(); }, 3000);
+    await cheerpjRunMain('WebLauncher', '/app' + base + 'as.jar', 'web');
   } catch (e) {
-    loading.hidden = false;
-    loading.textContent = '실행하지 못했습니다: ' + e + ' (인터넷 연결을 확인해 주세요)';
+    const err = document.getElementById('error');
+    err.hidden = false;
+    err.textContent = '실행하지 못했습니다: ' + e + ' (인터넷 연결을 확인해 주세요)';
   }
 })();
 </script>
