@@ -4,23 +4,7 @@
 
 ## 실행 방법 (셋 중 편한 것 하나)
 
-### 1. IntelliJ IDEA (가장 간단합니다)
-1. IntelliJ에서 **File → Open** 으로 이 폴더(`as-code`)를 엽니다.
-2. `src/Main.kt` 파일을 엽니다.
-3. `fun main()` 왼쪽의 ▶ 버튼을 누르고 **Run 'MainKt'** 를 선택합니다.
-4. 아래 Run 창에 메뉴가 나오면 번호를 입력하고 Enter를 누릅니다.
 
-처음 열 때 Kotlin SDK/JDK를 고르라고 하면, 설치된 JDK를 선택하면 됩니다.
-
-### 2. 명령어로 직접 빌드 (kotlinc가 있는 경우)
-```
-kotlinc src -include-runtime -d as.jar
-java -cp as.jar MainKt
-```
-
-### 3. Java만 있는 경우 (미리 빌드한 jar 사용)
-```
-java -jar as.jar
 ```
 
 Windows 명령 프롬프트에서 한글이 깨지면, 먼저 아래 명령을 실행한 뒤 다시 실행합니다.
