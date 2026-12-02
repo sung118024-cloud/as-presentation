@@ -56,11 +56,15 @@ class AsService(
     // ───────── 공통: A/S 접수 → 보증 판정 → 수리비 (FR-02, 03, 04) ─────────
 
     // 접수: "접수" 상태로 등록만 한다. 판정은 judge() 에서 따로 한다.
-    fun receive(productId: String, failure: FailureType, receiptDate: LocalDate): RepairRequest {
+    fun receive(productId: String, failure: FailureType,
+                receiptDate: LocalDate): RepairRequest {
         val product = repository.findProduct(productId)
-            ?: throw IllegalArgumentException("없는 제품 ID 입니다: $productId")
-        // 접수일 < 구매일 이면 RepairRequest 생성자가 거부한다 (TC-06)
-        val request = RepairRequest(repository.nextRequestId(), product.customerId, product, failure, receiptDate)
+            ?: throw IllegalArgumentException(
+                "없는 제품 ID 입니다: $productId")
+        // 접수일 < 구매일 이면 생성자가 거부한다 (TC-06)
+        val request = RepairRequest(
+            repository.nextRequestId(),   // 접수번호
+            product.customerId, product, failure, receiptDate)
         repository.saveRequest(request)
         return request
     }

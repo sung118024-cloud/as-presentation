@@ -76,7 +76,7 @@ class ConsoleUI(private val service: AsService) {
     // ───────── 3. A/S 접수 (FR-02) ─────────
     // 유스케이스 기본 흐름:
     //   고객 선택 → 제품(등록된 제품 고르기 또는 새로 입력: 종류 → 구매일) → 고장 사유 → 접수일
-    //   → 접수번호 발급, '접수' 상태 등록 → 접수 내용 출력 → 수리비 계산(보증 판정) 단계로
+    //   → 접수번호 발급, '접수' 상태 등록 → 접수 내용 출력 (판정은 4. 수리 진행 에서)
     // 예외 흐름: 잘못 입력한 칸만 다시 묻는다 (3a~3d)
     private fun receive() {
         println("── A/S 접수 ──  잘못 입력하면 그 항목만 다시 입력받습니다.")
@@ -87,11 +87,7 @@ class ConsoleUI(private val service: AsService) {
         val r = service.receive(product.id, failure, receiptDate)
         println("접수 완료 → 접수번호 ${r.id}")
         printRequest(r)
-        if (readYesNo("수리비 계산(보증 판정) 단계로 바로 진행할까요?")) {
-            printRequest(service.judge(r.id))
-        } else {
-            println("나중에 4. 수리 진행 에서 판정할 수 있습니다.")
-        }
+        println("보증 판정은 4. 수리 진행 에서 합니다.")
     }
 
     // 등록된 제품이 있으면 고르거나 새로 입력, 없으면 바로 새로 입력
@@ -166,7 +162,7 @@ class ConsoleUI(private val service: AsService) {
     // ───────── 6. 고객·제품 목록 (FR-01) ─────────
     private fun showCustomers() {
         for (c in service.getAllCustomers()) {
-            println("- ${c.id} ${c.name} ${maskPhone(c.phone)}")
+            println("- ${c.id} ${c.name} ${c.phone}")
             for (p in service.getProductsOf(c.id)) {
                 println("    · ${p.id} ${p.name} / ${p.type.label} / 구매 ${p.purchaseDate} / 보증 ${p.warrantyMonths}개월")
             }
@@ -178,7 +174,7 @@ class ConsoleUI(private val service: AsService) {
     private fun selectCustomer(): Customer {
         val customers = service.getAllCustomers()
         require(customers.isNotEmpty()) { "등록된 고객이 없습니다. 먼저 1. 고객 등록 을 하세요." }
-        return chooseFrom("고객", customers) { "${it.id} ${it.name} (${maskPhone(it.phone)})" }
+        return chooseFrom("고객", customers) { "${it.id} ${it.name} (${it.phone})" }
     }
 
     private fun selectProduct(customer: Customer): Product {
@@ -208,13 +204,6 @@ class ConsoleUI(private val service: AsService) {
         for (r in list) {
             printRequest(r)
         }
-    }
-
-    // 화면에는 전화번호 뒷자리 4개만 보여준다.  010-1111-2222 → ***-2222
-    private fun maskPhone(phone: String): String {
-        val digits = phone.filter { it.isDigit() }
-        if (digits.length < 4) return "***"
-        return "***-" + digits.takeLast(4)
     }
 
     // 70000 → "70,000원"
@@ -266,15 +255,6 @@ class ConsoleUI(private val service: AsService) {
             } catch (e: IllegalArgumentException) {
                 println("[입력 오류] ${e.message} 다시 입력하세요.")
             }
-        }
-    }
-
-    private fun readYesNo(label: String): Boolean {
-        while (true) {
-            val text = readText("$label (y/n)").lowercase()
-            if (text == "y") return true
-            if (text == "n") return false
-            println("y 또는 n 으로 입력하세요.")
         }
     }
 

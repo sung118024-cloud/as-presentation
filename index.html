@@ -328,7 +328,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
   <div class="inner">
     <p class="who jw"><span class="dot"></span>최재웅 · 객체 설계 모델 (PlantUML)</p>
     <h2>전체 클래스 다이어그램입니다</h2>
-    <div class="uml-grid uml-1"><a class="fig zoom" href="img/uml-overview.png" target="_blank" rel="noopener"><img src="img/uml-overview.png" alt="전체 클래스 다이어그램: 화면, 조정, 정책, 저장소, 업무 객체 5개 패키지"></a></div>
+    <div class="uml-grid uml-1"><a class="fig zoom" href="img/uml-overview.png" target="_blank" rel="noopener"><img src="img/uml-overview.png" alt="전체 클래스 다이어그램: 화면, 조정, 정책, 저장소, 데이터 객체 5개 패키지"></a></div>
     <p class="say">화살표는 위에서 아래로만 향합니다. AsService는 <b>인터페이스 3개</b>에만 의존하고, 실제 구현은 main()에서 넣어 줍니다. 그림을 누르면 크게 볼 수 있습니다.</p>
     <p class="notes">방금 설명한 구조를 PlantUML 클래스 다이어그램으로 그린 것입니다. AsService가 세 인터페이스에 의존하고, 각 인터페이스를 구현 클래스가 실현하는 관계를 볼 수 있습니다.</p>
   </div>
@@ -347,14 +347,22 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
       <div class="st end"><b>접수번호 발급</b><span>'접수' 상태로 저장</span></div>
     </div>
     <div class="two">
-<pre class="code"><span class="k">fun</span> receive(productId, failure, receiptDate): RepairRequest {
+<pre class="code" style="font-size:0.72em; line-height:1.55"><span class="c">// AsService.kt</span>
+<span class="k">fun</span> receive(productId: String, failure: FailureType,
+            receiptDate: LocalDate): RepairRequest {
     <span class="k">val</span> product = repository.findProduct(productId)
+        ?: <span class="k">throw</span> IllegalArgumentException(
+            <span class="s">"없는 제품 ID 입니다: $productId"</span>)
+    <span class="c">// 접수일 &lt; 구매일 이면 생성자가 거부한다 (TC-06)</span>
     <span class="k">val</span> request = RepairRequest(
-        repository.nextRequestId(), ...)   <span class="c">// 접수번호</span>
-<span class="mark">    repository.saveRequest(request)       <span class="c">// 저장</span></span>
+<span class="mark">        repository.nextRequestId(),   <span class="c">// 접수번호</span></span>
+        product.customerId, product, failure, receiptDate)
+    repository.saveRequest(request)
     <span class="k">return</span> request
-}</pre>
-      <p class="say">잘못 입력하면 처음부터 다시 하지 않고 <b>그 항목만 다시 입력</b>받습니다. 접수번호는 저장된 건수 + 1이라, 거부된 접수는 번호를 쓰지 않습니다.</p>
+}
+<span class="c">// Main.kt (화면)</span>
+<span class="mark">println(<span class="s">"접수 완료 → 접수번호 ${r.id}"</span>)</span></pre>
+      <p class="say">잘못 입력하면 처음부터 다시 하지 않고 <b>그 항목만 다시 입력</b>받습니다. 접수번호는 저장소가 정하고(<code>nextRequestId</code>), 화면이 출력합니다.</p>
     </div>
     <p class="notes">공통 기능 중 접수 부분입니다. 담당자는 고객과 제품을 목록에서 고르고, 고장 사유와 접수일을 입력합니다. 그러면 접수번호가 발급되고 저장소에 저장됩니다.</p>
   </div>
@@ -374,13 +382,13 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 <div class="console"><span class="dim">메뉴 선택:</span> <span class="in">5</span>
   1. 고객별   2. 상태별   3. 접수번호로
 <span class="dim">조회 방법:</span> <span class="in">1</span>
-  1. C1 김한성 (***-2222)
-  2. C2 이객체 (***-4444)
+  1. C1 김한성 (010-1111-2222)
+  2. C2 이객체 (010-3333-4444)
 <span class="dim">고객 번호:</span> <span class="in">1</span>
 [1] 태블릿(디지털 기기) / 전원 고장 /
     상태: 완료 / 유상 / 70,000원</div>
     </div>
-    <p class="say">고객·제품 ID는 C1, P1처럼 자동으로 붙고, 목록의 전화번호는 뒷자리 4개만 보여줍니다.</p>
+    <p class="say">고객·제품 ID는 C1, P1처럼 자동으로 붙습니다.</p>
     <p class="notes">제 기능은 고객과 제품 관리, 그리고 이력 조회입니다. AsService는 저장소 인터페이스에만 의존하기 때문에, 저장 방식을 바꾸더라도 업무 코드를 수정할 필요가 없습니다.</p>
   </div>
 </section>
