@@ -178,7 +178,7 @@ pre.code .mark { background: rgba(244, 194, 91, 0.22); display: inline-block; wi
 
 /* SOLID */
 .solid { display: flex; flex-direction: column; gap: 10px; }
-.sr { display: grid; grid-template-columns: 46px 110px 1fr; gap: 16px; align-items: baseline; background: var(--paper); border-radius: 12px; padding: 14px 20px; }
+.sr { display: grid; grid-template-columns: 46px 140px 1fr; gap: 16px; align-items: baseline; background: var(--paper); border-radius: 12px; padding: 14px 20px; }
 .sr .letter { font-size: 1.6em; font-weight: 900; line-height: 1; }
 .sr .mark { font-weight: 700; }
 .sr .mark.o { color: var(--ok); }
@@ -265,7 +265,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
     <ol class="agenda">
       <li><span class="num">1</span>어떤 프로그램인지 소개합니다</li>
       <li><span class="num">2</span>전체 구조를 설명합니다</li>
-      <li><span class="num">3</span><span>공통 기능 중 <b>A/S 접수</b>를 설명합니다</span></li>
+      <li><span class="num">3</span><span>공통 기능인 <b>A/S 접수</b>를 설명합니다</span></li>
       <li><span class="num">4</span><span>제 기능인 <b>고객·제품 관리와 이력 조회</b>를 설명하고 시연합니다</span></li>
     </ol>
     <p class="notes">제 파트는 네 가지 순서로 진행하겠습니다.</p>
@@ -314,7 +314,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
     <div class="layers">
       <div class="layer c"><p class="nm">화면</p><p class="ds">메뉴를 보여주고 입력을 받습니다. 계산은 하지 않습니다.<br><span class="cl">ConsoleUI</span></p><span class="tag common">공통</span></div>
       <div class="layer c"><p class="nm">업무 진행</p><p class="ds">순서대로 담당 객체에게 일을 맡깁니다.<br><span class="cl">AsService</span></p><span class="tag common">공통</span></div>
-      <div class="layer s"><p class="nm">보증·수리비 정책</p><p class="ds">무상인지, 얼마인지 계산합니다.<br><span class="cl">WarrantyPolicy · CostPolicy</span></p><span class="tag mine-sh">공통 · 전성환 발표</span></div>
+      <div class="layer s"><p class="nm">보증·수리비 정책</p><p class="ds">무상인지, 얼마인지 계산합니다.<br><span class="cl">WarrantyPolicy · CostPolicy</span></p><span class="tag mine-sh">전성환</span></div>
       <div class="layer j"><p class="nm">저장소</p><p class="ds">고객·제품·수리 요청을 저장하고 찾습니다.<br><span class="cl">RepairRepository</span></p><span class="tag mine-jw">최재웅</span></div>
       <div class="layer s"><p class="nm">수리 요청과 상태</p><p class="ds">자기 상태를 스스로 지킵니다.<br><span class="cl">RepairRequest · RepairStatus</span></p><span class="tag mine-sh">전성환</span></div>
     </div>
@@ -324,20 +324,11 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 </section>
 
 
-<section class="slide" id="uml-all" data-who="jw" aria-label="전체 클래스 다이어그램입니다">
-  <div class="inner">
-    <p class="who jw"><span class="dot"></span>최재웅 · 객체 설계 모델 (PlantUML)</p>
-    <h2>전체 클래스 다이어그램입니다</h2>
-    <div class="uml-grid uml-1"><a class="fig zoom" href="img/uml-overview.png" target="_blank" rel="noopener"><img src="img/uml-overview.png" alt="전체 클래스 다이어그램: 화면, 조정, 정책, 저장소, 데이터 객체 5개 패키지"></a></div>
-    <p class="say">화살표는 위에서 아래로만 향합니다. AsService는 <b>인터페이스 3개</b>에만 의존하고, 실제 구현은 main()에서 넣어 줍니다. 그림을 누르면 크게 볼 수 있습니다.</p>
-    <p class="notes">방금 설명한 구조를 PlantUML 클래스 다이어그램으로 그린 것입니다. AsService가 세 인터페이스에 의존하고, 각 인터페이스를 구현 클래스가 실현하는 관계를 볼 수 있습니다.</p>
-  </div>
-</section>
 
 <!-- 6. 공통① 접수 -->
 <section class="slide" id="receive" data-who="jw" aria-label="공통 기능 A/S 접수">
   <div class="inner">
-    <p class="who jw"><span class="dot"></span>최재웅 · <span class="tag common">공통 ①</span> A/S 접수</p>
+    <p class="who jw"><span class="dot"></span>최재웅 · <span class="tag common">공통</span> A/S 접수</p>
     <h2>고객과 제품을 고르면 접수번호가 발급됩니다</h2>
     <div class="flow">
       <div class="st"><b>고객 선택</b><span>목록에서 번호로</span></div>
@@ -364,7 +355,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 <span class="mark">println(<span class="s">"접수 완료 → 접수번호 ${r.id}"</span>)</span></pre>
       <p class="say">잘못 입력하면 처음부터 다시 하지 않고 <b>그 항목만 다시 입력</b>받습니다. 접수번호는 저장소가 정하고(<code>nextRequestId</code>), 화면이 출력합니다.</p>
     </div>
-    <p class="notes">공통 기능 중 접수 부분입니다. 담당자는 고객과 제품을 목록에서 고르고, 고장 사유와 접수일을 입력합니다. 그러면 접수번호가 발급되고 저장소에 저장됩니다.</p>
+    <p class="notes">저희 공통 기능인 A/S 접수입니다. 제 기능인 고객·제품 쪽과 전성환 학생 기능인 수리 요청·상태 쪽이 만나는 부분이라 공통으로 정했습니다. 담당자는 고객과 제품을 목록에서 고르고, 고장 사유와 접수일을 입력합니다. 그러면 접수번호가 발급되고 저장소에 저장됩니다.</p>
   </div>
 </section>
 
@@ -444,18 +435,29 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
     <p class="who sh"><span class="dot"></span>Part 2</p>
     <p class="big-name">전성환</p>
     <ol class="agenda">
-      <li><span class="num">1</span><span>공통 기능 중 <b>보증 판정과 수리비</b>를 설명합니다</span></li>
-      <li><span class="num">2</span>규칙이 바뀌었을 때 어떻게 대응하는지 설명합니다</li>
-      <li><span class="num">3</span><span>제 기능인 <b>수리 상태 관리</b>를 설명하고 시연합니다</span></li>
+      <li><span class="num">1</span>전체 클래스 다이어그램으로 구조를 다시 짚습니다</li>
+      <li><span class="num">2</span><span>제 기능인 <b>보증 판정과 수리비</b>를 설명합니다</span></li>
+      <li><span class="num">3</span>규칙이 바뀌었을 때 어떻게 대응하는지 설명합니다</li>
+      <li><span class="num">4</span><span>제 기능인 <b>수리 상태 관리</b>를 설명하고 시연합니다</span></li>
     </ol>
-    <p class="notes">이어서 전성환입니다. 앞에서 접수된 요청이 판정으로 넘어가는 부분부터 설명하겠습니다.</p>
+    <p class="notes">이어서 전성환입니다. 앞에서 접수된 요청이 판정으로 넘어가는 부분부터, 네 가지 순서로 설명하겠습니다.</p>
+  </div>
+</section>
+
+<section class="slide" id="uml-all" data-who="sh" aria-label="전체 클래스 다이어그램입니다">
+  <div class="inner">
+    <p class="who sh"><span class="dot"></span>전성환 · 객체 설계 모델 (PlantUML)</p>
+    <h2>전체 클래스 다이어그램입니다</h2>
+    <div class="uml-grid uml-1"><a class="fig zoom" href="img/uml-overview.png" target="_blank" rel="noopener"><img src="img/uml-overview.png" alt="전체 클래스 다이어그램: 화면, 조정, 정책, 저장소, 데이터 객체 5개 패키지"></a></div>
+    <p class="say">화살표는 위에서 아래로만 향합니다. AsService는 <b>인터페이스 3개</b>에만 의존하고, 실제 구현은 main()에서 넣어 줍니다. 그림을 누르면 크게 볼 수 있습니다.</p>
+    <p class="notes">이어서 전성환입니다. 먼저 앞에서 설명한 5개 층 구조를 클래스 다이어그램으로 다시 보겠습니다. AsService에서 나가는 화살표 세 개가 모두 인터페이스로 갑니다. 저는 이 중 보증 정책과 수리비 정책, 그리고 수리 상태 쪽을 설명하겠습니다.</p>
   </div>
 </section>
 
 <!-- 11. 공통② 판정 -->
-<section class="slide" id="judge" data-who="sh" aria-label="공통 기능 보증 판정과 수리비">
+<section class="slide" id="judge" data-who="sh" aria-label="전성환 기능 보증 판정과 수리비">
   <div class="inner">
-    <p class="who sh"><span class="dot"></span>전성환 · <span class="tag common">공통 ②</span> 보증 판정과 수리비</p>
+    <p class="who sh"><span class="dot"></span>전성환 · <span class="tag mine-sh">내 기능</span> 보증 판정과 수리비</p>
     <h2>무상인지, 얼마인지는 정책 객체가 계산합니다</h2>
     <div class="timeline">
       <div class="pt"><b>2025-01-15</b><span>태블릿 구매</span></div>
@@ -470,14 +472,14 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
       <span class="eq"><span class="op">=</span><span class="t total"><small>예상 수리비</small><b>70,000원</b></span></span>
     </div>
     <p class="say">AsService는 직접 계산하지 않고 <b>보증 정책</b>과 <b>수리비 정책</b>에게 물어봅니다. 만료일 당일까지는 무상이고, 사용자 과실은 기간과 상관없이 유상입니다.</p>
-    <p class="notes">공통 기능 중 판정 부분입니다. 예를 들어 2025년 1월에 산 태블릿이 2026년 11월에 고장 나면, 보증 12개월이 지났기 때문에 유상입니다. 수리비는 기본 6만 원에 점검비 1만 원을 더해 7만 원이 됩니다. 이 계산은 정책 객체가 담당합니다.</p>
+    <p class="notes">제 기능인 보증 판정과 수리비입니다. 예를 들어 2025년 1월에 산 태블릿이 2026년 11월에 고장 나면, 보증 12개월이 지났기 때문에 유상입니다. 수리비는 기본 6만 원에 점검비 1만 원을 더해 7만 원이 됩니다. 이 계산은 정책 객체가 담당합니다.</p>
   </div>
 </section>
 
 <!-- 12. 공통② 변경 -->
 <section class="slide" id="change" data-who="sh" aria-label="규칙이 바뀌면">
   <div class="inner">
-    <p class="who sh"><span class="dot"></span>전성환 · <span class="tag common">공통 ②</span> 규칙이 바뀌면</p>
+    <p class="who sh"><span class="dot"></span>전성환 · <span class="tag mine-sh">내 기능</span> 규칙이 바뀌면</p>
     <h2>보증 정책이 바뀌어도 클래스 하나와 한 줄만 바꾸면 됩니다</h2>
     <div class="two">
 <pre class="code"><span class="k">fun</span> main() {
@@ -499,13 +501,13 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 </section>
 
 
-<section class="slide" id="uml-common" data-who="sh" aria-label="공통 기능(접수·판정·수리비)의 설계 모델입니다">
+<section class="slide" id="uml-common" data-who="sh" aria-label="보증 판정·수리비의 설계 모델입니다">
   <div class="inner">
-    <p class="who sh"><span class="dot"></span>전성환 · <span class="tag common">공통</span> 객체 설계 모델</p>
-    <h2>공통 기능(접수·판정·수리비)의 설계 모델입니다</h2>
-    <div class="uml-grid uml-1"><a class="fig zoom" href="img/uml-common.png" target="_blank" rel="noopener"><img src="img/uml-common.png" alt="공통 기능 클래스 다이어그램"></a></div>
+    <p class="who sh"><span class="dot"></span>전성환 · <span class="tag mine-sh">내 기능</span> 객체 설계 모델</p>
+    <h2>보증 판정·수리비의 설계 모델입니다</h2>
+    <div class="uml-grid uml-1"><a class="fig zoom" href="img/uml-common.png" target="_blank" rel="noopener"><img src="img/uml-common.png" alt="보증 판정·수리비 클래스 다이어그램"></a></div>
     <p class="say">WarrantyPolicy와 CostPolicy를 각각 Standard 클래스가 구현합니다. 새 정책은 이 아래에 클래스 하나를 더 붙이는 방식으로 추가됩니다.</p>
-    <p class="notes">공통 기능의 클래스 다이어그램입니다. 판정과 수리비가 각각 인터페이스로 분리되어 있어, 규칙이 바뀌면 이 아래에 새 구현 클래스만 추가하면 됩니다.</p>
+    <p class="notes">보증 판정과 수리비의 클래스 다이어그램입니다. 판정과 수리비가 각각 인터페이스로 분리되어 있어, 규칙이 바뀌면 이 아래에 새 구현 클래스만 추가하면 됩니다.</p>
   </div>
 </section>
 
@@ -573,14 +575,15 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 <section class="slide" id="status-solid" data-who="sh" aria-label="전성환 SOLID 평가">
   <div class="inner">
     <p class="who sh"><span class="dot"></span>전성환 · SOLID 평가</p>
-    <h2>SRP와 캡슐화를 지켰고, OCP는 한계가 있습니다</h2>
+    <h2>정책은 OCP·DIP로, 상태는 SRP·캡슐화로 설명합니다</h2>
     <div class="solid">
-      <div class="sr"><span class="letter">S</span><span class="mark o">지켰습니다</span><p>RepairStatus는 전이 규칙만, RepairRequest는 상태 보관과 변경만 담당합니다.</p></div>
-      <div class="sr"><span class="letter">O</span><span class="mark t">일부만</span><p>새 상태를 추가하려면 RepairStatus를 수정해야 합니다. 대신 수정할 곳이 파일 하나로 정해져 있습니다.</p></div>
-      <div class="sr"><span class="letter">L·I</span><span class="mark n">해당 없음</span><p>이 기능에는 상속이나 인터페이스가 없습니다.</p></div>
+      <div class="sr"><span class="letter">S</span><span class="mark o">지켰습니다</span><p>보증 정책은 무상 판정만, 수리비 정책은 금액만, RepairStatus는 상태 전이 규칙만 담당합니다.</p></div>
+      <div class="sr"><span class="letter">O</span><span class="mark t">정책 ○ · 상태 △</span><p>정책은 새 구현 클래스를 추가하는 것만으로 바뀝니다. 상태는 새 상태를 추가하려면 RepairStatus를 수정해야 하지만, 수정할 곳이 파일 하나로 정해져 있습니다.</p></div>
+      <div class="sr"><span class="letter">I</span><span class="mark o">지켰습니다</span><p>보증과 수리비를 하나로 합치지 않고, 메서드 1개씩인 인터페이스 두 개로 나눴습니다.</p></div>
+      <div class="sr"><span class="letter">D</span><span class="mark o">지켰습니다</span><p>AsService는 WarrantyPolicy·CostPolicy 인터페이스만 알고, 실제 구현은 main()에서 넣어 줍니다.</p></div>
     </div>
     <p class="weak"><b>State 패턴을 쓰지 않은 이유</b> · 상태마다 클래스를 만들면 OCP는 더 잘 지킬 수 있습니다. 하지만 규칙 5줄 때문에 클래스가 5개 늘어나므로, 지금 규모에서는 enum 하나가 더 읽기 쉽다고 판단했습니다.</p>
-    <p class="notes">SOLID 관점에서는 단일 책임 원칙을 지켰고, 개방-폐쇄 원칙은 일부만 지켰습니다. State 패턴도 검토했지만, 지금 규모에서는 enum이 더 단순하다고 판단했습니다.</p>
+    <p class="notes">SOLID 관점에서 보면, 보증·수리비 정책은 인터페이스로 나눠 개방-폐쇄 원칙과 의존 역전 원칙을 지켰습니다. 상태 관리는 단일 책임 원칙과 캡슐화를 지켰고, 개방-폐쇄 원칙은 일부만 지켰습니다. State 패턴도 검토했지만, 지금 규모에서는 enum이 더 단순하다고 판단했습니다.</p>
   </div>
 </section>
 
