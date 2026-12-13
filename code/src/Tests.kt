@@ -1,6 +1,6 @@
 import java.time.LocalDate
 
-// [책임] 안내서 9절 공통 테스트(TC-01~06)와 팀 추가 테스트(AT-01~04)를 자동으로 실행한다.
+// [책임] 안내서 9절 공통 테스트(TC-01~06)와 팀 추가 테스트(AT-01~07)를 자동으로 실행한다.
 // 실행: java -cp build/as.jar TestRunner
 
 object TestRunner {
@@ -10,10 +10,10 @@ object TestRunner {
     @JvmStatic
     fun main(args: Array<String>) {
         println("=== 공통 테스트 ===")
-        judgeCase("TC-01", ProductType.DIGITAL, "2026-01-15", "2026-11-08", FailureType.POWER, true, 0)
-        judgeCase("TC-02", ProductType.DIGITAL, "2025-01-15", "2026-11-08", FailureType.POWER, false, 70_000)
-        judgeCase("TC-03", ProductType.SMALL_APPLIANCE, "2026-01-15", "2026-11-08", FailureType.USER_DAMAGE, false, 80_000)
-        judgeCase("TC-04", ProductType.DIGITAL, "2026-01-15", "2027-01-15", FailureType.MALFUNCTION, true, 0)
+        judgeCase("TC-01", ProductName.SMARTPHONE, "2026-01-15", "2026-11-08", FailureType.POWER, true, 0)
+        judgeCase("TC-02", ProductName.SMARTPHONE, "2025-01-15", "2026-11-08", FailureType.POWER, false, 70_000)
+        judgeCase("TC-03", ProductName.ELECTRIC_KETTLE, "2026-01-15", "2026-11-08", FailureType.USER_DAMAGE, false, 80_000)
+        judgeCase("TC-04", ProductName.SMARTPHONE, "2026-01-15", "2027-01-15", FailureType.MALFUNCTION, true, 0)
 
         // TC-05: 수리중 상태에서 취소 → 변경 거부
         run {
@@ -72,7 +72,24 @@ object TestRunner {
         run {
             val s = newService()
             val future = LocalDate.now().plusDays(1)
-            check("AT-05 미래 구매일 거부", throwsError { s.registerProduct("C1", "미래제품", ProductType.DIGITAL, future, 12) })
+            check("AT-05 미래 구매일 거부", throwsError { s.registerProduct("C1", ProductName.SMARTPHONE, future, 12) })
+        }
+
+        // AT-06 (예외): 이름이나 전화번호가 비어 있는 고객 등록 거부
+        run {
+            val s = newService()
+            check("AT-06 빈 이름·전화번호 거부", throwsError { s.registerCustomer(" ", "010-1") } && throwsError { s.registerCustomer("홍길동", "") })
+        }
+
+        // AT-07 (정상): 고객별 이력은 제품의 고객 ID 로 찾는다 (다른 고객의 요청은 섞이지 않음)
+        run {
+            val s = newService()
+            val other = s.registerCustomer("다른고객", "010-9999-9999")
+            val p2 = s.registerProduct(other.id, ProductName.ELECTRIC_KETTLE, LocalDate.parse("2026-01-15"), 12)
+            s.receive("P1", FailureType.POWER, LocalDate.parse("2026-11-08"))
+            s.receive(p2.id, FailureType.POWER, LocalDate.parse("2026-11-08"))
+            val mine = s.historyByCustomer("C1")
+            check("AT-07 고객별 이력 분리", mine.size == 1 && mine[0].product.id == "P1")
         }
 
         println("결과: 통과 $passed / 실패 $failed")
@@ -80,23 +97,23 @@ object TestRunner {
     }
 
     // 제품 하나("P1", 구매일 2026-01-15)가 등록된 새 서비스
-    private fun newService(type: ProductType = ProductType.DIGITAL, purchase: String = "2026-01-15"): AsService {
+    private fun newService(name: ProductName = ProductName.SMARTPHONE, purchase: String = "2026-01-15"): AsService {
         val s = AsService(MemoryRepairRepository(), StandardWarrantyPolicy(), StandardCostPolicy())
         // 자동 부여 ID: 고객 C1, 제품 P1
         val c = s.registerCustomer("테스트", "010-0000-0000")
-        s.registerProduct(c.id, "테스트제품", type, LocalDate.parse(purchase), 12)
+        s.registerProduct(c.id, name, LocalDate.parse(purchase), 12)
         return s
     }
 
     private fun judgeCase(
-        name: String, type: ProductType, purchase: String, receipt: String,
+        caseName: String, product: ProductName, purchase: String, receipt: String,
         failure: FailureType, expectFree: Boolean, expectCost: Int
     ) {
-        val s = newService(type, purchase)
+        val s = newService(product, purchase)
         val id = s.receive("P1", failure, LocalDate.parse(receipt)).id
         val r = s.judge(id)
         val freeText = if (r.isFree == true) "무상" else "유상"
-        check("$name ${type.label}/$purchase/$receipt/${failure.label} → $freeText ${r.cost}원",
+        check("$caseName ${product.label}(${product.type.label})/$purchase/$receipt/${failure.label} → $freeText ${r.cost}원",
             r.isFree == expectFree && r.cost == expectCost)
     }
 

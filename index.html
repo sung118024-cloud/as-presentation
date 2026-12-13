@@ -342,12 +342,12 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 <span class="k">fun</span> receive(productId: String, failure: FailureType,
             receiptDate: LocalDate): RepairRequest {
     <span class="k">val</span> product = repository.findProduct(productId)
-        ?: <span class="k">throw</span> IllegalArgumentException(
-            <span class="s">"없는 제품 ID 입니다: $productId"</span>)
+    <span class="k">if</span> (product == <span class="k">null</span>) { <span class="k">throw</span> IllegalArgumentException(
+            <span class="s">"존재하지 않는 제품ID 입니다."</span>) }
     <span class="c">// 접수일 &lt; 구매일 이면 생성자가 거부한다 (TC-06)</span>
     <span class="k">val</span> request = RepairRequest(
 <span class="mark">        repository.nextRequestId(),   <span class="c">// 접수번호</span></span>
-        product.customerId, product, failure, receiptDate)
+        product, failure, receiptDate)   <span class="c">// 고객은 product.customerId</span>
     repository.saveRequest(request)
     <span class="k">return</span> request
 }
@@ -404,7 +404,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
       <div class="sr"><span class="letter">S</span><span class="mark o">지켰습니다</span><p>저장소는 저장·검색만, 고객·제품은 자기 데이터와 검증만, 출력은 화면만 담당합니다.</p></div>
       <div class="sr"><span class="letter">O</span><span class="mark o">지켰습니다</span><p>저장 방식이 바뀌면 새 저장소 클래스를 추가하고 main()의 한 줄만 바꾸면 됩니다.</p></div>
       <div class="sr"><span class="letter">D</span><span class="mark o">지켰습니다</span><p>AsService는 RepairRepository 인터페이스만 알고, Map을 쓴다는 사실은 모릅니다.</p></div>
-      <div class="sr"><span class="letter">I</span><span class="mark t">아쉽습니다</span><p>저장소 인터페이스 하나에 메서드 12개가 모여 있습니다. 고객·제품·요청 저장소로 나눌 수 있지만, 지금은 쓰는 곳이 하나라 유지했습니다.</p></div>
+      <div class="sr"><span class="letter">I</span><span class="mark t">아쉽습니다</span><p>저장소 인터페이스 하나에 메서드 13개가 모여 있습니다. 고객·제품·요청 저장소로 나눌 수 있지만, 지금은 쓰는 곳이 하나라 유지했습니다.</p></div>
     </div>
     <p class="notes">SOLID 관점에서 보면 DIP와 SRP를 지켰습니다. 다만 인터페이스 분리 원칙은 아쉬운 점이 있어, 개선 방향을 함께 정리했습니다.</p>
   </div>
@@ -492,7 +492,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 }</pre>
       <div style="display:flex;flex-direction:column;gap:16px">
         <p class="say">AsService는 <b>WarrantyPolicy라는 약속</b>만 알고 있습니다. 그래서 새 정책 클래스를 끼워 넣어도 AsService 코드는 수정하지 않습니다.</p>
-        <p class="say">화면, 수리비, 상태 관리, 저장소도 영향을 받지 않습니다. 기존 기능은 테스트 11개를 다시 실행해 확인할 수 있습니다.</p>
+        <p class="say">화면, 수리비, 상태 관리, 저장소도 영향을 받지 않습니다. 기존 기능은 테스트 13개를 다시 실행해 확인할 수 있습니다.</p>
         <p class="small">ExtendedWarrantyPolicy는 설명을 위한 예시 이름입니다.</p>
       </div>
     </div>

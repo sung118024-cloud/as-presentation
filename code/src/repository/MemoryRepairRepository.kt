@@ -9,6 +9,10 @@ class MemoryRepairRepository : RepairRepository {
     private val products = mutableMapOf<String, Product>()
     private val requests = mutableMapOf<Int, RepairRequest>()
 
+    override fun nextCustomerId(): String {
+        return "C${customers.size + 1}"
+    }
+
     override fun saveCustomer(customer: Customer) {
         customers[customer.id] = customer
     }
@@ -21,6 +25,11 @@ class MemoryRepairRepository : RepairRepository {
         return customers.values.toList()
     }
 
+
+    override fun nextProductId(): String {
+        return "P${products.size + 1}"
+    }
+
     override fun saveProduct(product: Product) {
         products[product.id] = product
     }
@@ -29,17 +38,11 @@ class MemoryRepairRepository : RepairRepository {
         return products[id]
     }
 
-    override fun findAllProducts(): List<Product> {
-        return products.values.toList()
-    }
-
     override fun findProductsByCustomer(customerId: String): List<Product> {
         return products.values.filter { it.customerId == customerId }
     }
 
-    // 접수번호는 1, 2, 3 ... 순서로 부여한다 (FR-02)
-    // "저장된 건수 + 1" 이라서, 접수가 거부되어 저장되지 않으면 번호도 건너뛰지 않는다.
-    // (수리요청은 삭제하지 않고 취소 상태로만 남기므로 번호가 겹치지 않는다.)
+
     override fun nextRequestId(): Int {
         return requests.size + 1
     }
@@ -52,11 +55,12 @@ class MemoryRepairRepository : RepairRepository {
         return requests[id]
     }
 
-    override fun findRequestsByCustomer(customerId: String): List<RepairRequest> {
-        return requests.values.filter { it.customerId == customerId }
-    }
-
     override fun findRequestsByStatus(status: RepairStatus): List<RepairRequest> {
         return requests.values.filter { it.status == status }
     }
+
+    override fun findRequestsByCustomer(customerId: String): List<RepairRequest> {
+        return requests.values.filter { it.product.customerId == customerId }
+    }
+
 }

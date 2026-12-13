@@ -6,13 +6,14 @@
 //      이 인터페이스를 구현한 새 클래스만 만들면 AsService 는 그대로다.
 
 interface RepairRepository {
+    fun nextCustomerId(): String
     fun saveCustomer(customer: Customer)
     fun findCustomer(id: String): Customer?
     fun findAllCustomers(): List<Customer>
 
+    fun nextProductId(): String
     fun saveProduct(product: Product)
     fun findProduct(id: String): Product?
-    fun findAllProducts(): List<Product>
     fun findProductsByCustomer(customerId: String): List<Product>
 
     fun nextRequestId(): Int

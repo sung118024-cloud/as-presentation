@@ -20,29 +20,28 @@ class AsService(
 ) {
 
     // ───────── 최재웅: 고객·제품 관리 (FR-01) ─────────
-
     // 고객 ID 는 시스템이 C1, C2, ... 순서로 부여한다.
     fun registerCustomer(name: String, phone: String): Customer {
-        val id = "C" + (repository.findAllCustomers().size + 1)
-        val customer = Customer(id, name, phone)
+        val customer = Customer(repository.nextCustomerId(), name, phone)
         repository.saveCustomer(customer)
         return customer
     }
 
     // 제품 ID 는 시스템이 P1, P2, ... 순서로 부여한다.
     fun registerProduct(
-        customerId: String, name: String,
-        type: ProductType, purchaseDate: LocalDate, warrantyMonths: Int
+        customerId: String, name: ProductName,
+        purchaseDate: LocalDate, warrantyMonths: Int
     ): Product {
-        getCustomer(customerId)  // 없는 고객이면 여기서 예외
-        val id = "P" + (repository.findAllProducts().size + 1)
-        val product = Product(id, customerId, name, type, purchaseDate, warrantyMonths)
+        getCustomer(customerId)
+        val product = Product(repository.nextProductId(), customerId, name, purchaseDate, warrantyMonths)
         repository.saveProduct(product)
         return product
     }
 
     fun getCustomer(id: String): Customer {
-        return repository.findCustomer(id) ?: throw IllegalArgumentException("없는 고객 ID 입니다: $id")
+        val customer = repository.findCustomer(id)
+        if (customer == null) { throw IllegalArgumentException("존재하지 않는 고객ID 입니다.") }
+        return customer
     }
 
     fun getAllCustomers(): List<Customer> {
@@ -50,6 +49,7 @@ class AsService(
     }
 
     fun getProductsOf(customerId: String): List<Product> {
+        getCustomer(customerId)
         return repository.findProductsByCustomer(customerId)
     }
 
@@ -59,14 +59,11 @@ class AsService(
     fun receive(productId: String, failure: FailureType,
                 receiptDate: LocalDate): RepairRequest {
         val product = repository.findProduct(productId)
-            ?: throw IllegalArgumentException(
-                "없는 제품 ID 입니다: $productId")
-        // 접수일 < 구매일 이면 생성자가 거부한다 (TC-06)
-        val request = RepairRequest(
-            repository.nextRequestId(),   // 접수번호
-            product.customerId, product, failure, receiptDate)
+        if (product == null) { throw IllegalArgumentException("존재하지 않는 제품ID 입니다.") }
+        val request = RepairRequest(repository.nextRequestId(), product, failure, receiptDate)
         repository.saveRequest(request)
         return request
+
     }
 
     // 판정: 정책 객체 두 개에게 물어보고, 결과를 요청 객체에 기록한다.
@@ -102,8 +99,9 @@ class AsService(
     // ───────── 최재웅: 수리 이력 조회 (FR-06) ─────────
 
     fun getRequest(requestId: Int): RepairRequest {
-        return repository.findRequest(requestId)
-            ?: throw IllegalArgumentException("없는 접수번호입니다: $requestId")
+        val request = repository.findRequest(requestId)
+        if (request == null) { throw IllegalArgumentException("존재하지 않는 접수번호입니다.") }
+        return request
     }
 
     fun historyByCustomer(customerId: String): List<RepairRequest> {

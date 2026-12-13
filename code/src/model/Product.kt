@@ -10,12 +10,13 @@ import java.time.LocalDate
 data class Product(
     val id: String,
     val customerId: String,
-    val name: String,
-    val type: ProductType,
+    val name: ProductName,
     val purchaseDate: LocalDate,
     val warrantyMonths: Int = 12
 ) {
+    val type = name.type
     init {
+
         // 잘못된 값으로는 객체가 아예 만들어지지 않게 막는다.
         checkPurchaseDate(purchaseDate)
         checkWarrantyMonths(warrantyMonths)
@@ -26,11 +27,15 @@ data class Product(
     companion object {
         // 시나리오 3b: 구매일은 미래일 수 없다.
         fun checkPurchaseDate(purchaseDate: LocalDate) {
-            require(!purchaseDate.isAfter(LocalDate.now())) { "구매일(${purchaseDate})이 오늘보다 미래입니다." }
+            if (purchaseDate.isAfter(LocalDate.now())) {
+                throw IllegalArgumentException("구매일(${purchaseDate})이 오늘보다 미래입니다.")
+            }
         }
 
         fun checkWarrantyMonths(warrantyMonths: Int) {
-            require(warrantyMonths > 0) { "보증기간은 1개월 이상이어야 합니다." }
+            if (warrantyMonths <= 0) {
+                throw IllegalArgumentException("보증기간은 1개월 이상이어야 합니다.")
+            }
         }
     }
 }

@@ -3,6 +3,7 @@ import java.time.LocalDate
 // [책임] 수리 요청 한 건. 자기 상태(status)와 판정 결과(isFree, cost)를 스스로 지킨다.
 // [담당] 공통(접수) + 전성환(상태 변경)
 // [협력] 상태를 바꿀 수 있는지는 RepairStatus.canChangeTo() 에 물어본다.
+//        고객 ID 는 따로 들고 있지 않고 product.customerId 로 읽는다. (같은 값을 두 곳에 두지 않는다)
 //
 // 캡슐화(OOD-02):
 //   status, isFree, cost 는 "private set" 이라 밖에서 직접 바꿀 수 없다.
@@ -11,7 +12,6 @@ import java.time.LocalDate
 
 class RepairRequest(
     val id: Int,
-    val customerId: String,
     val product: Product,
     val failure: FailureType,
     val receiptDate: LocalDate
@@ -33,8 +33,8 @@ class RepairRequest(
     companion object {
         // 안내서 5-1 / 시나리오 3d: 접수일은 구매일보다 빠를 수 없다 (TC-06)
         fun checkReceiptDate(purchaseDate: LocalDate, receiptDate: LocalDate) {
-            require(!receiptDate.isBefore(purchaseDate)) {
-                "접수일(${receiptDate})이 구매일(${purchaseDate})보다 빠릅니다."
+            if (receiptDate.isBefore(purchaseDate)) {
+                throw IllegalArgumentException("접수일(${receiptDate})이 구매일(${purchaseDate})보다 빠릅니다.")
             }
         }
     }

@@ -23,9 +23,9 @@ fun main() {
 fun loadSampleData(service: AsService) {
     val c1 = service.registerCustomer("김한성", "010-1111-2222")
     val c2 = service.registerCustomer("이객체", "010-3333-4444")
-    service.registerProduct(c1.id, "노트북", ProductType.DIGITAL, LocalDate.parse("2026-01-15"), 12)
-    service.registerProduct(c1.id, "태블릿", ProductType.DIGITAL, LocalDate.parse("2025-01-15"), 12)
-    service.registerProduct(c2.id, "전기포트", ProductType.SMALL_APPLIANCE, LocalDate.parse("2026-01-15"), 12)
+    service.registerProduct(c1.id, ProductName.SMARTPHONE, LocalDate.parse("2026-01-15"), 12)
+    service.registerProduct(c1.id, ProductName.TABLET, LocalDate.parse("2025-01-15"), 12)
+    service.registerProduct(c2.id, ProductName.ELECTRIC_KETTLE, LocalDate.parse("2026-01-15"), 12)
 }
 
 class ConsoleUI(private val service: AsService) {
@@ -70,7 +70,7 @@ class ConsoleUI(private val service: AsService) {
     // ───────── 2. 제품 등록 (FR-01) : 고객을 목록에서 먼저 고른다 ─────────
     private fun registerProduct() {
         val p = inputNewProduct(selectCustomer())
-        println("제품 등록 완료: ${p.name} (${p.type.label}, 구매 ${p.purchaseDate}, 보증 ${p.warrantyMonths}개월)")
+        println("제품 등록 완료: ${p.name.label} (${p.type.label}, 구매 ${p.purchaseDate}, 보증 ${p.warrantyMonths}개월)")
     }
 
     // ───────── 3. A/S 접수 (FR-02) ─────────
@@ -93,22 +93,27 @@ class ConsoleUI(private val service: AsService) {
     // 등록된 제품이 있으면 고르거나 새로 입력, 없으면 바로 새로 입력
     private fun selectOrCreateProduct(customer: Customer): Product {
         val products = service.getProductsOf(customer.id)
-        if (products.isNotEmpty()) {
-            println("  1. 등록된 제품에서 선택   2. 새 제품 입력")
-            if (readText("제품") == "1") {
-                return selectProduct(customer)   // 3a: 목록 밖 번호면 다시 입력
+        if (products.isEmpty()) { return inputNewProduct(customer) }
+        while (true) {
+            println("1. 등록된 제품에서 선택")
+            println("2. 새 제품 입력")
+
+            when (readText("제품")) {
+                "1" -> return selectProduct(customer)
+                "2" -> return inputNewProduct(customer)
+                else -> println("1 또는 2를 입력하세요.")
             }
         }
-        return inputNewProduct(customer)
     }
 
     // 새 제품 입력: 제품 종류 → 제품명 → 구매일 → 보증기간
     private fun inputNewProduct(customer: Customer): Product {
-        val type = chooseFrom("제품 종류", ProductType.values().toList()) { it.label }   // 3a
-        val name = readText("제품명")
+        val type = chooseFrom("제품 종류", ProductType.values().toList()) { it.label }  // 3a
+        val productNames = ProductName.values().filter { it.type == type }
+        val name = chooseFrom("제품명", productNames) { it.label }
         val purchaseDate = readDate("구매일") { Product.checkPurchaseDate(it) }   // 3b
         val months = readWarrantyMonths()
-        val p = service.registerProduct(customer.id, name, type, purchaseDate, months)
+        val p = service.registerProduct(customer.id, name, purchaseDate, months)
         println("제품 등록 → 제품 ID: ${p.id}")
         return p
     }
@@ -164,7 +169,7 @@ class ConsoleUI(private val service: AsService) {
         for (c in service.getAllCustomers()) {
             println("- ${c.id} ${c.name} ${c.phone}")
             for (p in service.getProductsOf(c.id)) {
-                println("    · ${p.id} ${p.name} / ${p.type.label} / 구매 ${p.purchaseDate} / 보증 ${p.warrantyMonths}개월")
+                println("    · ${p.id} ${p.name.label} / ${p.type.label} / 구매 ${p.purchaseDate} / 보증 ${p.warrantyMonths}개월")
             }
         }
     }
@@ -180,7 +185,7 @@ class ConsoleUI(private val service: AsService) {
     private fun selectProduct(customer: Customer): Product {
         val products = service.getProductsOf(customer.id)
         require(products.isNotEmpty()) { "${customer.name} 고객의 제품이 없습니다. 먼저 2. 제품 등록 을 하세요." }
-        return chooseFrom("제품", products) { "${it.id} ${it.name} (${it.type.label}, 구매 ${it.purchaseDate})" }
+        return chooseFrom("제품", products) { "${it.id} ${it.name.label} (${it.type.label}, 구매 ${it.purchaseDate})" }
     }
 
     // ───────── 출력 ─────────
@@ -193,7 +198,7 @@ class ConsoleUI(private val service: AsService) {
         } else {
             "유상 / ${won(r.cost)}"
         }
-        println("[${r.id}] ${r.product.name}(${r.product.type.label}) / ${r.failure.label} / 접수 ${r.receiptDate} / 상태: ${r.status.label} / $judgement")
+        println("[${r.id}] ${r.product.name.label}(${r.product.type.label}) / ${r.failure.label} / 접수 ${r.receiptDate} / 상태: ${r.status.label} / $judgement")
     }
 
     private fun printList(list: List<RepairRequest>) {
@@ -213,15 +218,14 @@ class ConsoleUI(private val service: AsService) {
 
     // ───────── 입력 도우미 (잘못 입력하면 다시 묻는다) ─────────
 
-    private fun readLineOrQuit(label: String): String {
+    private fun readLine(label: String): String {
         print("$label: ")
-        val line = readlnOrNull() ?: throw IllegalArgumentException("입력이 없습니다.")
-        return line.trim()
+        return readln().trim()
     }
 
     private fun readText(label: String): String {
         while (true) {
-            val text = readLineOrQuit(label)
+            val text = readLine(label)
             if (text.isNotEmpty()) return text
             println("비워 둘 수 없습니다.")
         }
@@ -237,7 +241,7 @@ class ConsoleUI(private val service: AsService) {
 
     private fun readIntOrDefault(label: String, default: Int): Int {
         while (true) {
-            val text = readLineOrQuit(label)
+            val text = readLine(label)
             if (text.isEmpty()) return default
             val number = text.toIntOrNull()
             if (number != null) return number
