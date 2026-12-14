@@ -7,6 +7,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
 <style>
 /* Layout: 한 화면 = 한 장. 왼쪽 정렬, 큰 결론 제목 + 그림 하나. 발표자 색: 최재웅 = 청록, 전성환 = 주황, 공통 = 남색 */
 :root {
@@ -238,6 +239,109 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .nav button { border: none; background: transparent; color: var(--ink); min-width: 38px; height: 38px; border-radius: 999px; cursor: pointer; padding: 0 10px; }
 .nav button:hover { background: var(--bg); }
 .nav .count { min-width: 64px; text-align: center; color: var(--sub); font-size: 0.85em; }
+
+/* ===== Editorial (Magazine B 느낌): 흰 바탕 · 검은 글씨 · 얇은 선 · 각진 모서리 · 원색 면. 이 블록만 지우면 원래 디자인으로 돌아간다 ===== */
+:root, :root[data-theme="dark"] {
+  --bg: #FFFFFF; --paper: #FFFFFF; --ink: #111111; --sub: #5C5C5C; --line: #111111;
+  --jw: #1E3FD8; --jw-soft: #E8ECFF;          /* 최재웅 = 코발트 블루 */
+  --sh: #E5432B; --sh-soft: #FDEBE7;          /* 전성환 = 버밀리언 레드 */
+  --common: #111111; --common-soft: #F1F1EF;
+  --ok: #1F7A48; --no: #D2321F;
+  --code-bg: #111111; --code-ink: #F2F2F2; --code-dim: #8A8A8A;
+  --font: "SUIT Variable", "SUIT", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #FFFFFF; --paper: #FFFFFF; --ink: #111111; --sub: #5C5C5C; --line: #111111;
+    --jw: #1E3FD8; --jw-soft: #E8ECFF; --sh: #E5432B; --sh-soft: #FDEBE7; --common: #111111; --common-soft: #F1F1EF;
+    --ok: #1F7A48; --no: #D2321F; --code-bg: #111111; --code-ink: #F2F2F2; --code-dim: #8A8A8A;
+    color-scheme: light;
+  }
+}
+body { letter-spacing: -0.005em; }
+.slide { border-bottom: 1px solid #E4E4E4; }
+.inner { max-width: 1240px; gap: 36px; }
+
+/* 라벨: 작은 대문자 느낌 */
+.who { font-size: 0.72em; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); }
+.who .dot { width: 9px; height: 9px; border-radius: 0; }
+.who.both { color: var(--ink); }
+
+/* 제목: 크고, 굵기는 절제 */
+h2 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.22; max-width: 30ch; }
+.cover h1 { font-weight: 600; letter-spacing: -0.045em; font-size: clamp(56px, 8vw, 128px); line-height: 1.02; }
+.cover .lead { color: var(--ink); max-width: 30ch; }
+.say { color: var(--sub); }
+.say b { font-weight: 600; }
+
+/* 카드 → 얇은 선으로 나눈 지면 */
+.person, .fix-row, .layer, .flow .st, .sum .t, .sr, .case { background: transparent; border-radius: 0; box-shadow: none; }
+.person { border-left: 0; border-top: 3px solid; padding: 14px 0 0; }
+.person .name { font-weight: 600; font-size: 1.6em; letter-spacing: -0.02em; }
+.person .n { letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; }
+.fix { gap: 0; }
+.fix-row { border-top: 1px solid var(--ink); padding: 18px 0; }
+.fix-row:last-child { border-bottom: 1px solid var(--ink); }
+.fix-row .arrow { color: var(--ink); font-weight: 400; }
+.fix-row .after { font-weight: 600; }
+.layers { gap: 0; }
+.layer { border-left: 0; border-top: 1px solid var(--ink); padding: 14px 0; }
+.layer:last-child { border-bottom: 1px solid var(--ink); }
+.layer .nm { font-weight: 600; }
+.layer.c .nm { color: var(--ink); } .layer.j .nm { color: var(--jw); } .layer.s .nm { color: var(--sh); }
+.flow { gap: 0; }
+.flow .st { border-top: 3px solid var(--ink); padding: 12px 18px 12px 0; }
+.flow .st.end { border-top-color: var(--jw); } .flow .st.hand { border-top-color: var(--sh); }
+.sum .t { border-top: 1px solid var(--ink); padding: 10px 4px 0; }
+.sum .t b { font-weight: 600; }
+.sum .t.total { outline: 0; border-top: 3px solid var(--sh); }
+.timeline::before { background: var(--ink); height: 1px; border-radius: 0; top: 10px; }
+.timeline .pt::before { border-radius: 0; width: 12px; height: 12px; border: 0; background: var(--ink); top: -21px; }
+.timeline .pt.warn::before { background: var(--sh); }
+.chip { border-radius: 0; border-width: 1.5px; font-weight: 600; }
+.solid { gap: 0; }
+.sr { border-top: 1px solid var(--ink); padding: 12px 0; }
+.sr:last-child { border-bottom: 1px solid var(--ink); }
+.sr .letter { font-weight: 600; }
+.sr .letter small { font-weight: 500; letter-spacing: 0; }
+.sr .mark { font-weight: 600; }
+@media (max-height: 820px) { .sr { padding: 6px 0; } }
+.weak { border-left: 3px solid var(--sh); }
+.cases { gap: 0; }
+.case { border-top: 1px solid var(--ink); padding: 12px 0; }
+.case:last-child { border-bottom: 1px solid var(--ink); }
+.case .res { font-weight: 600; }
+.bignum .n { font-weight: 500; letter-spacing: -0.05em; color: var(--ink); }
+.agenda .num { font-weight: 500; color: var(--ink); }
+
+.tag { border-radius: 0; font-weight: 600; letter-spacing: 0.04em; }
+/* 코드 · 콘솔 · 그림: 각진 검은 면 */
+pre.code, .console { border-radius: 0; }
+.fig { border-radius: 0; border: 1px solid #E4E4E4; }
+
+/* 버튼: 검은 사각 / 밑줄 링크 */
+.btn { border-radius: 0; font-weight: 600; letter-spacing: 0.06em; }
+.btn.ghost { border: 0; border-bottom: 1.5px solid var(--ink); padding-inline: 2px; }
+kbd { border-radius: 0; border: 1px solid var(--ink); border-bottom-width: 1px; background: transparent; }
+
+/* 파트 구분 장면: 화면 전체를 원색 면으로 */
+.divider.jw { background: var(--jw); }
+.divider.sh { background: var(--sh); }
+.divider .big-name, .divider.jw .big-name, .divider.sh .big-name { color: #FFFFFF; font-weight: 600; letter-spacing: -0.05em; }
+.divider .who, .divider .agenda, .divider .agenda .num, .divider .agenda b { color: #FFFFFF; }
+.divider .agenda li { border-top: 1px solid rgba(255,255,255,0.6); padding-top: 10px; }
+
+/* 한 화면에 들어가게: 위아래 여백과 그림 높이를 조금 줄임 */
+.slide { padding-block: 56px 72px; }
+.fig img { max-height: 44vh; }
+.uml-1 .fig img { max-height: 50vh; }
+@media (max-height: 820px) { .slide { padding-block: 40px 56px; } .inner { gap: 24px; } .fig img { max-height: 40vh; } .uml-1 .fig img { max-height: 46vh; } }
+/* 진행 막대 · 장면 이동 */
+.progress { height: 3px; }
+.nav { border-radius: 0; box-shadow: none; border: 1px solid var(--ink); }
+.nav button { border-radius: 0; }
+.overlay-bar { border-bottom: 1px solid var(--ink); }
 </style>
 </head>
 <body>
@@ -358,6 +462,17 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
       <p class="say">잘못 입력하면 처음부터 다시 하지 않고 <b>그 항목만 다시 입력</b>받습니다. 접수번호는 저장소가 정하고(<code>nextRequestId</code>), 화면이 출력합니다.</p>
     </div>
     <p class="notes">저희 공통 기능인 A/S 접수입니다. 제 기능인 고객·제품 쪽과 전성환 학생 기능인 수리 요청·상태 쪽이 만나는 부분이라 공통으로 정했습니다. 담당자는 고객과 제품을 목록에서 고르고, 고장 사유와 접수일을 입력합니다. 그러면 접수번호가 발급되고 저장소에 저장됩니다.</p>
+  </div>
+</section>
+
+<!-- 6-2. 공통② 접수 설계 모델 -->
+<section class="slide" id="uml-receive" data-who="jw" aria-label="공통 기능 A/S 접수의 설계 모델입니다">
+  <div class="inner">
+    <p class="who jw"><span class="dot"></span>최재웅 · <span class="tag common">공통</span> 객체 설계 모델</p>
+    <h2>공통 기능 A/S 접수의 설계 모델입니다</h2>
+    <div class="uml-grid uml-1"><a class="fig zoom" href="img/uml-receive.png" target="_blank" rel="noopener"><img src="img/uml-receive.png" alt="공통 기능 A/S 접수 클래스 다이어그램"></a></div>
+    <p class="say">AsService.receive()가 <b>저장소</b>에서 제품을 찾고(최재웅), <b>RepairRequest</b>를 '접수' 상태로 만듭니다(전성환). 두 기능이 만나는 곳이라 공통으로 정했습니다.</p>
+    <p class="notes">공통 기능인 A/S 접수의 클래스 다이어그램입니다. AsService의 receive()가 저장소 인터페이스에서 제품을 찾고 접수번호를 받아, 수리 요청을 접수 상태로 만들어 저장합니다. 저장소 쪽은 제 기능이고, 수리 요청과 상태 쪽은 전성환 학생 기능이라 두 기능이 만나는 지점입니다.</p>
   </div>
 </section>
 
