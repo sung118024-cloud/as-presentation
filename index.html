@@ -177,15 +177,17 @@ pre.code .mark { background: rgba(244, 194, 91, 0.22); display: inline-block; wi
 .verdict-ok { color: var(--ok); font-weight: 700; }
 
 /* SOLID */
-.solid { display: flex; flex-direction: column; gap: 10px; }
-.sr { display: grid; grid-template-columns: 46px 140px 1fr; gap: 16px; align-items: baseline; background: var(--paper); border-radius: 12px; padding: 14px 20px; }
+.solid { display: flex; flex-direction: column; gap: 8px; }
+.sr { display: grid; grid-template-columns: 96px 165px 1fr; gap: 16px; align-items: baseline; background: var(--paper); border-radius: 12px; padding: 10px 20px; }
 .sr .letter { font-size: 1.6em; font-weight: 900; line-height: 1; }
+.sr .letter small { display: block; margin-top: 6px; font-size: 0.42em; font-weight: 700; line-height: 1.25; color: var(--sub); word-break: keep-all; }
 .sr .mark { font-weight: 700; }
 .sr .mark.o { color: var(--ok); }
 .sr .mark.t { color: var(--sh); }
 .sr .mark.n { color: var(--sub); }
 .sr p { color: var(--sub); }
 @media (max-width: 640px) { .sr { grid-template-columns: 40px 1fr; } .sr p { grid-column: 1 / -1; } }
+@media (max-height: 820px) { .solid { gap: 5px; } .sr { padding: 6px 16px; } .sr .letter { font-size: 1.25em; } .sr p, .sr .mark { font-size: 0.86em; line-height: 1.4; } .sr .letter small { margin-top: 3px; } }
 .weak { border-left: 4px solid var(--sh); padding: 4px 0 4px 18px; color: var(--sub); }
 .weak b { color: var(--ink); }
 
@@ -401,10 +403,11 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
     <p class="who jw"><span class="dot"></span>최재웅 · SOLID 평가</p>
     <h2>DIP와 SRP를 지켰고, 아쉬운 점도 확인했습니다</h2>
     <div class="solid">
-      <div class="sr"><span class="letter">S</span><span class="mark o">지켰습니다</span><p>저장소는 저장·검색만, 고객·제품은 자기 데이터와 검증만, 출력은 화면만 담당합니다.</p></div>
-      <div class="sr"><span class="letter">O</span><span class="mark o">지켰습니다</span><p>저장 방식이 바뀌면 새 저장소 클래스를 추가하고 main()의 한 줄만 바꾸면 됩니다.</p></div>
-      <div class="sr"><span class="letter">D</span><span class="mark o">지켰습니다</span><p>AsService는 RepairRepository 인터페이스만 알고, Map을 쓴다는 사실은 모릅니다.</p></div>
-      <div class="sr"><span class="letter">I</span><span class="mark t">아쉽습니다</span><p>저장소 인터페이스 하나에 메서드 13개가 모여 있습니다. 고객·제품·요청 저장소로 나눌 수 있지만, 지금은 쓰는 곳이 하나라 유지했습니다.</p></div>
+      <div class="sr"><span class="letter">S<small>단일 책임</small></span><span class="mark o">지켰습니다</span><p>저장소는 저장·검색만, 고객·제품은 자기 데이터와 검증만, 출력은 화면만 담당합니다.</p></div>
+      <div class="sr"><span class="letter">O<small>개방-폐쇄</small></span><span class="mark o">지켰습니다</span><p>저장 방식이 바뀌면 새 저장소 클래스를 추가하고 main()의 한 줄만 바꾸면 됩니다.</p></div>
+      <div class="sr"><span class="letter">L<small>리스코프 치환</small></span><span class="mark o">지켰습니다</span><p>어떤 저장소 구현이 와도 AsService는 똑같이 동작합니다. 다만 구현체가 Map 하나뿐이라 실제로 바꿔 끼워 보지는 않았습니다.</p></div>
+      <div class="sr"><span class="letter">I<small>인터페이스 분리</small></span><span class="mark t">아쉽습니다</span><p>저장소 인터페이스 하나에 메서드 13개가 모여 있습니다. 고객·제품·요청 저장소로 나눌 수 있지만, 지금은 쓰는 곳이 하나라 유지했습니다.</p></div>
+      <div class="sr"><span class="letter">D<small>의존 역전</small></span><span class="mark o">지켰습니다</span><p>AsService는 RepairRepository 인터페이스만 알고, Map을 쓴다는 사실은 모릅니다.</p></div>
     </div>
     <p class="notes">SOLID 관점에서 보면 DIP와 SRP를 지켰습니다. 다만 인터페이스 분리 원칙은 아쉬운 점이 있어, 개선 방향을 함께 정리했습니다.</p>
   </div>
@@ -577,10 +580,11 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
     <p class="who sh"><span class="dot"></span>전성환 · SOLID 평가</p>
     <h2>정책은 OCP·DIP로, 상태는 SRP·캡슐화로 설명합니다</h2>
     <div class="solid">
-      <div class="sr"><span class="letter">S</span><span class="mark o">지켰습니다</span><p>보증 정책은 무상 판정만, 수리비 정책은 금액만, RepairStatus는 상태 전이 규칙만 담당합니다.</p></div>
-      <div class="sr"><span class="letter">O</span><span class="mark t">정책 ○ · 상태 △</span><p>정책은 새 구현 클래스를 추가하는 것만으로 바뀝니다. 상태는 새 상태를 추가하려면 RepairStatus를 수정해야 하지만, 수정할 곳이 파일 하나로 정해져 있습니다.</p></div>
-      <div class="sr"><span class="letter">I</span><span class="mark o">지켰습니다</span><p>보증과 수리비를 하나로 합치지 않고, 메서드 1개씩인 인터페이스 두 개로 나눴습니다.</p></div>
-      <div class="sr"><span class="letter">D</span><span class="mark o">지켰습니다</span><p>AsService는 WarrantyPolicy·CostPolicy 인터페이스만 알고, 실제 구현은 main()에서 넣어 줍니다.</p></div>
+      <div class="sr"><span class="letter">S<small>단일 책임</small></span><span class="mark o">지켰습니다</span><p>보증 정책은 무상 판정만, 수리비 정책은 금액만, RepairStatus는 상태 전이 규칙만 담당합니다.</p></div>
+      <div class="sr"><span class="letter">O<small>개방-폐쇄</small></span><span class="mark t">정책 ○ · 상태 △</span><p>정책은 새 구현 클래스를 추가하는 것만으로 바뀝니다. 상태는 새 상태를 추가하려면 RepairStatus를 수정해야 하지만, 수정할 곳이 파일 하나로 정해져 있습니다.</p></div>
+      <div class="sr"><span class="letter">L<small>리스코프 치환</small></span><span class="mark o">지켰습니다</span><p>어떤 정책 구현체가 와도 AsService는 똑같이 동작합니다. 구현체가 하나씩이라 실제 교체는 해 보지 않았습니다.</p></div>
+      <div class="sr"><span class="letter">I<small>인터페이스 분리</small></span><span class="mark o">지켰습니다</span><p>보증과 수리비를 하나로 합치지 않고, 메서드 1개씩인 인터페이스 두 개로 나눴습니다.</p></div>
+      <div class="sr"><span class="letter">D<small>의존 역전</small></span><span class="mark o">지켰습니다</span><p>AsService는 WarrantyPolicy·CostPolicy 인터페이스만 알고, 실제 구현은 main()에서 넣어 줍니다.</p></div>
     </div>
     <p class="weak"><b>State 패턴을 쓰지 않은 이유</b> · 상태마다 클래스를 만들면 OCP는 더 잘 지킬 수 있습니다. 하지만 규칙 5줄 때문에 클래스가 5개 늘어나므로, 지금 규모에서는 enum 하나가 더 읽기 쉽다고 판단했습니다.</p>
     <p class="notes">SOLID 관점에서 보면, 보증·수리비 정책은 인터페이스로 나눠 개방-폐쇄 원칙과 의존 역전 원칙을 지켰습니다. 상태 관리는 단일 책임 원칙과 캡슐화를 지켰고, 개방-폐쇄 원칙은 일부만 지켰습니다. State 패턴도 검토했지만, 지금 규모에서는 enum이 더 단순하다고 판단했습니다.</p>
